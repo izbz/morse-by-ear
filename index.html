@@ -728,7 +728,7 @@
     <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">
       <div class="card">
         <h2>Notepad</h2>
-        <p class="lede">Write words and sentences in text or in Morse. For Morse, type dots and dashes with a space between letters and a slash between words, or key them in with the pad or the space bar. The space bar keys even while your cursor is in the notepad, so letters you type land as usual and a pause after keying ends the word for you; untick the box below to type spaces normally. The other form appears underneath, so you can check yourself against the reference beside it.</p>
+        <p class="lede">Write words and sentences in text or in Morse. For Morse, type dots and dashes with a space between letters and a slash between words, or key them in with the pad or the space bar. Type as usual, spaces included. Once you pause for a couple of seconds, the space bar keys Morse instead and the letters land at your cursor. Shift+Space always types a plain space, and the box below turns space-bar keying off. The other form appears underneath, so you can check yourself against the reference beside it.</p>
         <div class="notes-grid">
           <div>
             <textarea id="notes" spellcheck="false" autocapitalize="characters" placeholder="Start writing. In Morse: .- is A, a space ends a letter, / ends a word."></textarea>
@@ -1893,7 +1893,8 @@
     const t = activeTab();
     if (t !== 'key' && t !== 'notes' && !(t === 'learn' && tryTarget) && !(sendItem && t === sendTab)) return;
     const a = document.activeElement;
-    const notesWriting = t === 'notes' && state.notesSpace !== false && (a === notesField || a === chalIn);
+    // In the notepad the space bar keys Morse, but not mid-sentence: a space right after typed letters is a typed space.
+    const notesWriting = t === 'notes' && state.notesSpace !== false && (a === notesField || a === chalIn) && !e.shiftKey && performance.now() - notesTypedAt > TYPING_PAUSE;
     if (a && ['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(a.tagName) && !pads.includes(a) && !notesWriting) return;
     e.preventDefault(); pressTouch = false; keyDown();
   });
@@ -2292,6 +2293,12 @@
   let notesTarget = notesField, chal = 'THE';
   notesField.value = state.notes || '';
   [notesField, chalIn].forEach(f => f.addEventListener('focus', () => { notesTarget = f; }));
+  const TYPING_PAUSE = 2000;
+  let notesTypedAt = 0;
+  [notesField, chalIn].forEach(f => f.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.key.length === 1 && e.key !== ' ') || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter') notesTypedAt = performance.now();
+  }));
   const notesSpaceKey = document.getElementById('notesSpaceKey');
   notesSpaceKey.checked = state.notesSpace !== false;
   notesSpaceKey.addEventListener('change', () => { state.notesSpace = notesSpaceKey.checked; persist(); });
