@@ -1,6 +1,6 @@
-# Morse, by ear
+# Morse Trainer
 
-A single-page Morse code trainer. **Use it here: https://izbz.github.io/morse-by-ear/**
+A single-page Morse code trainer. **Use it here: https://izbz.github.io/morse-trainer/**
 
 No build step, no dependencies beyond two Google Fonts: the live site is served straight from `index.html`, and the same file works opened locally in a browser.
 

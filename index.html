@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morse, by ear</title>
+<title>Morse Trainer</title>
 <meta name="description" content="Learn Morse code by sound: a signal lamp, graded listening drills, a key you can tap, and an index of words and phrases to listen to.">
 <script>try{var t=(JSON.parse(localStorage.getItem('morse-by-ear')||'{}').theme)||'system';document.documentElement.dataset.theme=(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -366,7 +366,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Morse, by ear<span class="code">-- --- .-. ... .</span></h1>
+    <h1>Morse Trainer<span class="code">-- --- .-. ... .</span></h1>
     <span class="row" style="gap:8px">
       <button class="help-btn" id="settingsBtn" aria-label="Settings" title="Settings (,)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="help-btn" id="helpBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
@@ -1089,7 +1089,7 @@
   }
   document.getElementById('exportBtn').addEventListener('click', () => {
     exportBox.hidden = false; importBox.hidden = true;
-    exportText.value = JSON.stringify(Object.assign({ app: 'morse-by-ear', exported: new Date().toISOString() }, state), null, 1);
+    exportText.value = JSON.stringify(Object.assign({ app: 'morse-trainer', exported: new Date().toISOString() }, state), null, 1);
     exportNote.textContent = '';
   });
   document.getElementById('copyExport').addEventListener('click', async () => {
@@ -1100,7 +1100,7 @@
   let hostedDownloads = null;
   if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { hostedDownloads = d; }).catch(() => {});
   document.getElementById('saveExport').addEventListener('click', async () => {
-    const filename = `morse-by-ear-${new Date().toISOString().slice(0, 10)}.json`;
+    const filename = `morse-trainer-${new Date().toISOString().slice(0, 10)}.json`;
     if (hostedDownloads) {
       try { await hostedDownloads.save({ filename, data: exportText.value }); exportNote.textContent = 'Saved.'; }
       catch { exportNote.textContent = 'The save was declined. Use Copy instead.'; }
