@@ -357,6 +357,45 @@
   summary { cursor: pointer; font-weight: 600; color: var(--ink); }
   details li { margin: 6px 0; }
 
+  /* ---------- notepad ---------- */
+  .notes-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 24px; margin-top: 14px; align-items: start; }
+  .notes-grid > * { min-width: 0; }
+  #notes { min-height: 170px; font-size: 1.1rem; letter-spacing: .04em; }
+  .notes-out { margin-top: 10px; min-height: 60px; }
+  .notes-pad { height: 72px; flex: 1 1 220px; }
+  .ref h3 { font-size: 1.0588rem; font-weight: 700; }
+  .refgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-top: 10px; }
+  .refgrid button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 8px; text-align: left; display: grid; gap: 2px; min-height: 44px; }
+  .refgrid button:hover { border-color: var(--ink); }
+  .refgrid button.locked { opacity: .4; }
+  .refgrid .g { font-weight: 700; font-size: 1rem; line-height: 1; }
+  .refgrid .g.pro { font-size: .8rem; letter-spacing: .04em; }
+  .refgrid .m { font-family: var(--mono); font-size: .7rem; color: var(--muted); letter-spacing: .1em; overflow-wrap: anywhere; }
+  .ref.hidden .refgrid, .ref.hidden #refHint { display: none; }
+  .chal-word { font-size: 2rem; font-weight: 600; letter-spacing: .04em; line-height: 1; }
+  .chal-marks { margin: 0; font-size: 1.6rem; }
+  .chal-marks span { color: var(--ink); }
+  /* ---------- progress ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+  .tile { background: var(--surface-2); border-radius: var(--radius); padding: 12px 14px; }
+  .tile b { display: block; font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile span { font-size: .8235rem; color: var(--muted); }
+  .ptable { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: .9412rem; }
+  .ptable th { text-align: left; font-size: .8235rem; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .ptable td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .ptable td:first-child { white-space: nowrap; }
+  .ptable .g { font-weight: 700; font-size: 1.1rem; margin-right: 8px; }
+  .ptable .g.pro { font-size: .9rem; letter-spacing: .04em; }
+  .ptable .m { font-family: var(--mono); font-size: .8rem; color: var(--muted); letter-spacing: .1em; }
+  .ptable .acc { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; min-width: 140px; }
+  .ptable .bar { height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .ptable .bar i { display: block; height: 100%; background: var(--bad); }
+  .ptable .bar i.mid { background: var(--lamp-deep); }
+  .ptable .bar i.good { background: var(--ok); }
+  .ptable .n { font-size: .8235rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ptable tr.locked td { opacity: .45; }
+  .ptable .untried { color: var(--muted); font-size: .8235rem; }
+
   .hint { font-size: 0.8235rem; color: var(--muted); margin-top: 14px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -373,6 +412,8 @@
     nav button { padding: 12px 12px 10px; font-size: 0.9412rem; }
     .wplay { grid-template-columns: 1fr auto; }
     .try-body { grid-template-columns: 1fr; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .ptable .acc { grid-template-columns: 1fr 52px; min-width: 100px; }
     .wplay .meaning { grid-column: 1 / -1; }
   }
   @media (pointer: coarse) {
@@ -402,6 +443,8 @@
     <button role="tab" id="tab-key" aria-controls="panel-key" aria-selected="false" tabindex="-1" data-tab="key">Key</button>
     <button role="tab" id="tab-words" aria-controls="panel-words" aria-selected="false" tabindex="-1" data-tab="words">Words</button>
     <button role="tab" id="tab-translate" aria-controls="panel-translate" aria-selected="false" tabindex="-1" data-tab="translate">Translate</button>
+    <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1" data-tab="notes">Notepad</button>
+    <button role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false" tabindex="-1" data-tab="progress">Progress</button>
   </nav>
 
   <div id="stickSentinel" aria-hidden="true"></div>
@@ -680,6 +723,76 @@
         <div id="sendSlotTranslate"></div>
       </div>
     </section>
+    <!-- NOTEPAD -->
+    <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">
+      <div class="card">
+        <h2>Notepad</h2>
+        <p class="lede">Write words and sentences in text or in Morse. For Morse, type dots and dashes with a space between letters and a slash between words, or key them in with the pad or the space bar. The other form appears underneath, so you can check yourself against the reference beside it.</p>
+        <div class="notes-grid">
+          <div>
+            <textarea id="notes" spellcheck="false" autocapitalize="characters" placeholder="Start writing. In Morse: .- is A, a space ends a letter, / ends a word."></textarea>
+            <div class="out notes-out" id="notesOut" aria-live="polite"></div>
+            <div class="row" style="margin-top:12px">
+              <div class="keypad small notes-pad" id="keypadNotes" tabindex="0" role="button" aria-label="Morse key: hold to key a character into the notepad">hold to key a letter in</div>
+              <label class="check"><input type="checkbox" id="notesAsMorse"><span>Key in as dots and dashes</span></label>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="notesPlay">Play it</button>
+              <button class="btn quiet" id="notesStop">Stop</button>
+              <button class="btn quiet" id="notesCopy">Copy</button>
+              <button class="btn quiet" id="notesClear">Clear</button>
+              <span class="count" id="notesNote"></span>
+            </div>
+          </div>
+          <aside class="ref" aria-label="Alphabet reference">
+            <div class="row" style="justify-content:space-between">
+              <h3 style="margin:0">Reference</h3>
+              <button class="btn quiet small" id="refToggle" aria-expanded="true">Hide</button>
+            </div>
+            <div class="refgrid" id="refGrid"></div>
+            <p class="hint" id="refHint">Dimmed characters are beyond your current lesson. Click one to hear it. Hide the reference to test yourself.</p>
+          </aside>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Write this in Morse</h2>
+        <p class="lede">A word to write from memory. Type its Morse, or key it, then check. Each letter is marked right or wrong, and the result counts towards your sending accuracy in Progress.</p>
+        <div class="row" style="margin-top:10px">
+          <span class="chal-word" id="chalWord">THE</span>
+          <button class="btn quiet small" id="chalHear">Hear it</button>
+          <button class="btn quiet small" id="chalNew">Another word</button>
+          <label class="check"><input type="checkbox" id="chalMine" checked><span>Only characters from my lessons</span></label>
+        </div>
+        <input class="answer words" id="chalIn" autocomplete="off" spellcheck="false" aria-label="Your Morse for the word" placeholder="- .... .">
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="chalCheck">Check <kbd>Enter</kbd></button>
+          <div class="send-text chal-marks" id="chalMarks" aria-live="polite"></div>
+        </div>
+        <div class="try-result" id="chalResult"></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" tabindex="0">
+      <div class="card">
+        <h2>Your progress</h2>
+        <div class="tiles" id="progTiles"></div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Sort" id="progSort">
+            <button aria-pressed="true" data-sort="weak">Weakest first</button>
+            <button aria-pressed="false" data-sort="lesson">Lesson order</button>
+            <button aria-pressed="false" data-sort="alpha">A to Z</button>
+          </div>
+          <label class="check"><input type="checkbox" id="progMine" checked><span>In my lessons only</span></label>
+          <button class="btn" id="progDrill">Drill the weakest in Listen</button>
+        </div>
+        <table class="ptable" id="ptable">
+          <thead><tr><th scope="col">Character</th><th scope="col">Hearing</th><th scope="col">Sending</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">Hearing is your last ten answers for that character in Listen. Sending is your last twenty attempts with the key: try-it in Learn, targets in Key, sending practice in Words and Translate, and the Notepad challenge. A character turns green at 90% or better after five tries.</p>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -794,7 +907,7 @@
     </div>
     <table>
       <tr><th colspan="2">Anywhere</th></tr>
-      <tr><td><kbd>1</kbd> to <kbd>5</kbd></td><td>Learn, Listen, Key, Words, Translate</td></tr>
+      <tr><td><kbd>1</kbd> to <kbd>7</kbd></td><td>Learn, Listen, Key, Words, Translate, Notepad, Progress</td></tr>
       <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous or next lesson</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Stop the sound and leave any text field</td></tr>
       <tr><td><kbd>/</kbd></td><td>Search, in Learn and Words</td></tr>
@@ -949,7 +1062,8 @@
     load() { try { return JSON.parse(localStorage.getItem('morse-by-ear') || '{}'); } catch { return {}; } },
     save(s) { try { localStorage.setItem('morse-by-ear', JSON.stringify(s)); } catch {} }
   };
-  const state = Object.assign({ lesson: 1, wpm: 18, fwpm: 10, pitch: 620, volume: 75, history: {}, answered: 0, correct: 0, course: false, recent: [] }, store.load());
+  const state = Object.assign({ lesson: 1, wpm: 18, fwpm: 10, pitch: 620, volume: 75, history: {}, sent: {}, answered: 0, correct: 0, course: false, recent: [], notes: '' }, store.load());
+  if (!state.sent || typeof state.sent !== 'object') state.sent = {};
   state.lesson = Math.min(Math.max(1, state.lesson), MAX_LESSON);
   const persist = () => store.save(state);
 
@@ -1068,7 +1182,7 @@
   // ======================================================================
   // Tabs
   // ======================================================================
-  const TABS = ['learn', 'listen', 'key', 'words', 'translate'];
+  const TABS = ['learn', 'listen', 'key', 'words', 'translate', 'notes', 'progress'];
   const tabs = [...document.querySelectorAll('nav [role=tab]')];
   function openTab(name) {
     tabs.forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
@@ -1077,6 +1191,8 @@
     stop();
     if (name === 'listen') answer.focus();
     if (name === 'key') keypad.focus();
+    if (name === 'progress') renderProgress();
+    if (name === 'notes') { renderRef(); notesField.focus(); }
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
   }
   tabs.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
@@ -1179,7 +1295,7 @@
     let data;
     try { data = JSON.parse(importText.value); } catch { importNote.textContent = 'That is not a valid export: it does not parse.'; return; }
     if (!data || typeof data !== 'object' || typeof data.history !== 'object' || typeof data.lesson !== 'number') { importNote.textContent = 'That is not an export from this page.'; return; }
-    const keep = ['lesson', 'wpm', 'fwpm', 'pitch', 'volume', 'history', 'answered', 'correct', 'course', 'recent', 'kp', 'theme', 'ext', 'extKind', 'seen'];
+    const keep = ['lesson', 'wpm', 'fwpm', 'pitch', 'volume', 'history', 'sent', 'answered', 'correct', 'course', 'recent', 'kp', 'theme', 'ext', 'extKind', 'seen', 'notes', 'refHidden', 'flash', 'haptics'];
     const next = {}; keep.forEach(k => { if (k in data) next[k] = data[k]; });
     store.save(next);
     importNote.textContent = 'Imported. Reloading.';
@@ -1225,7 +1341,7 @@
     if (e.key === ',') { e.preventDefault(); toggleSettings(); return; }
     if (overlayOpen()) return;
     if (e.key === '/') { const field = t === 'learn' ? chartSearch : t === 'words' ? wordSearch : null; if (field) { e.preventDefault(); field.focus(); field.select(); } return; }
-    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); openTab(TABS[+e.key - 1]); return; }
+    if (/^[1-7]$/.test(e.key)) { e.preventDefault(); openTab(TABS[+e.key - 1]); return; }
     if (e.key === '[') { e.preventDefault(); setLesson(state.lesson - 1); return; }
     if (e.key === ']') { e.preventDefault(); setLesson(state.lesson + 1, { intro: true }); return; }
     if (t === 'learn' && k === 'p') { e.preventDefault(); playSequence(activeSet()); return; }
@@ -1529,6 +1645,11 @@
     if (toks.length === 1) playChar(toks[0], true);
     else { showText('?'); roChar.classList.add('empty'); play(current, { onChar: tok => showChar(tok, true), onSymbol: readoutHooks(true).onSymbol }); }
   }
+  function recordSent(tok, ok) {
+    if (!tok || !codeFor(tok)) return;
+    const h = state.sent[tok] = (state.sent[tok] || []).slice(-19);
+    h.push(ok ? 1 : 0); persist();
+  }
   function record(tok, ok) {
     const h = state.history[tok] = (state.history[tok] || []).slice(-9);
     h.push(ok ? 1 : 0);
@@ -1595,7 +1716,7 @@
   const keypad = document.getElementById('keypad'), tape = document.getElementById('tape'), decoded = document.getElementById('decoded');
   const keypadLearn = document.getElementById('keypadLearn');
   const keypadWords = document.getElementById('keypadWords');
-  const pads = [keypad, keypadLearn, keypadWords];
+  const pads = [keypad, keypadLearn, keypadWords, document.getElementById('keypadNotes')];
   const rulers = [...document.querySelectorAll('.ruler i')];
   const setRuler = w => rulers.forEach(r => { r.style.width = w; });
   const targetChar = document.getElementById('targetChar'), targetMorse = document.getElementById('targetMorse'), targetResult = document.getElementById('targetResult');
@@ -1614,7 +1735,7 @@
     keyIsDown = true; keyDownAt = ts ?? performance.now(); keyDownPerf = performance.now();
     clearTimeout(gapTimer); clearTimeout(wordTimer);
     stop(); audio(); if (sidetoneOn()) toneOn(ctx.currentTime); lamp.classList.add('on'); pads.forEach(p => p.classList.add('down'));
-    if (state.haptics !== false && navigator.vibrate && ts === undefined) { try { navigator.vibrate(8); } catch {} }
+    if (state.haptics !== false && navigator.vibrate && ts === undefined && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(8); } catch {} }
     if (activeTab() === 'learn' && tryDone) { symbols = ''; tryDone = false; renderTryPills(); tryResult.textContent = ''; tryResult.className = 'try-result'; }
     if (sendItem && activeTab() === sendTab) { if (sendDone) restartSend(); if (!sendStarted) sendStarted = performance.now(); }
     const u = units().u * 1000;
@@ -1631,6 +1752,7 @@
     setRuler('0');
     if (activeTab() === 'learn' && tryTarget) { renderTryPills(); gapTimer = setTimeout(learnEndChar, kp.letter * u); return; }
     if (sendItem && activeTab() === sendTab) { sendTape.textContent = symbols; gapTimer = setTimeout(wordsEndChar, kp.letter * u); return; }
+    if (activeTab() === 'notes') { notesNote.textContent = symbols; gapTimer = setTimeout(notesEndChar, kp.letter * u); return; }
     tape.textContent = symbols;
     gapTimer = setTimeout(endChar, kp.letter * u);
   }
@@ -1712,6 +1834,7 @@
     const want = codeFor(tryTarget), sent = symbols;
     const tok = REVERSE[sent];
     const sentName = tok ? label(tok) + (ALIASES[tok] ? ' ' + ALIASES[tok] : '') : null;
+    recordSent(tryTarget, sent === want);
     if (sent === want) {
       tryResult.className = 'try-result ok';
       tryResult.innerHTML = `That's ${esc(label(tryTarget))}. <small>Send it again, or pick another character.</small>`;
@@ -1738,6 +1861,7 @@
     if (tok !== '\uFFFD') { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
     tape.textContent = symbols + '  →  ' + shown;
     const hit = tok === target || (ALIASES[tok] === target) || codeFor(target) === symbols;
+    recordSent(target, hit);
     if (hit) { targetResult.textContent = 'sent'; targetResult.className = 'result ok'; setTimeout(setTarget, 900); }
     else { targetResult.textContent = tok === '\uFFFD' ? 'not a character' : `that was ${shown}`; targetResult.className = 'result bad'; }
     symbols = '';
@@ -1752,7 +1876,7 @@
   document.addEventListener('keydown', e => {
     if (e.code !== 'Space') return;
     const t = activeTab();
-    if (t !== 'key' && !(t === 'learn' && tryTarget) && !(sendItem && t === sendTab)) return;
+    if (t !== 'key' && t !== 'notes' && !(t === 'learn' && tryTarget) && !(sendItem && t === sendTab)) return;
     const a = document.activeElement;
     if (a && ['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(a.tagName) && !pads.includes(a)) return;
     e.preventDefault(); keyDown();
@@ -2069,6 +2193,7 @@
     const tok = REVERSE[symbols];
     const hit = tok === expected || ALIASES[tok] === expected || codeFor(expected) === symbols;
     const sent = symbols; symbols = '';
+    recordSent(expected, hit);
     if (hit) {
       showChar(expected); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done'));
       sendTape.textContent = sent + '  →  ' + label(expected);
@@ -2143,6 +2268,121 @@
   });
 
   // ======================================================================
+  // Notepad
+  // ======================================================================
+  const notesField = document.getElementById('notes'), notesOut = document.getElementById('notesOut'), notesNote = document.getElementById('notesNote');
+  const notesAsMorse = document.getElementById('notesAsMorse'), refGrid = document.getElementById('refGrid'), refToggle = document.getElementById('refToggle'), refBox = document.querySelector('.ref');
+  const chalWord = document.getElementById('chalWord'), chalIn = document.getElementById('chalIn'), chalMarks = document.getElementById('chalMarks'), chalResult = document.getElementById('chalResult'), chalMine = document.getElementById('chalMine');
+  let notesTarget = notesField, chal = 'THE';
+  notesField.value = state.notes || '';
+  [notesField, chalIn].forEach(f => f.addEventListener('focus', () => { notesTarget = f; }));
+  function renderNotesOut() {
+    const v = notesField.value;
+    if (!v.trim()) { notesOut.innerHTML = '<span style="color:var(--muted)">What you write shows here in the other form: Morse for text, text for Morse.</span>'; return; }
+    if (isMorse(v)) { notesOut.textContent = fromMorse(v); return; }
+    notesOut.textContent = tokens(v).map(t => t === ' ' ? '/' : (codeFor(t) || '?')).join(' ');
+  }
+  let notesSaveTimer = null;
+  notesField.addEventListener('input', () => { renderNotesOut(); clearTimeout(notesSaveTimer); notesSaveTimer = setTimeout(() => { state.notes = notesField.value; persist(); }, 300); });
+  function insertAt(el, text) {
+    const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+    el.value = el.value.slice(0, a) + text + el.value.slice(b);
+    el.selectionStart = el.selectionEnd = a + text.length;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  let notesWordTimer = null;
+  function notesEndChar() {
+    if (!symbols) return;
+    const code = symbols; symbols = '';
+    const tok = REVERSE[code];
+    const asMorse = notesAsMorse.checked || notesTarget === chalIn;
+    const el = notesTarget;
+    const prev = el.value.slice(0, el.selectionStart ?? el.value.length);
+    if (asMorse) insertAt(el, (prev && !/[\s/]$/.test(prev) ? ' ' : '') + code);
+    else insertAt(el, tok ? label(tok) : '?');
+    notesNote.textContent = code + '  →  ' + (tok ? label(tok) : '?');
+    if (tok) { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
+    clearTimeout(notesWordTimer);
+    notesWordTimer = setTimeout(() => { if (!keyIsDown && !symbols) insertAt(el, asMorse ? ' / ' : ' '); }, Math.max(0.5, kp.word - kp.letter) * (lastU || units().u * 1000));
+  }
+  document.getElementById('notesPlay').addEventListener('click', () => {
+    const v = notesField.value; const txt = isMorse(v) ? fromMorse(v) : v;
+    const hooks = readoutHooks();
+    play(txt, { ...hooks, onEnd: () => {} });
+  });
+  document.getElementById('notesStop').addEventListener('click', stop);
+  document.getElementById('notesCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(notesField.value); notesNote.textContent = 'Copied.'; } catch { notesField.select(); notesNote.textContent = 'Select and copy by hand.'; } });
+  document.getElementById('notesClear').addEventListener('click', () => { notesField.value = ''; notesField.dispatchEvent(new Event('input', { bubbles: true })); notesField.focus(); });
+
+  // Alphabet reference
+  const REF_ORDER = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split(''), ...Object.keys(MORSE).filter(k => !/[A-Z0-9]/.test(k)), ...Object.keys(PROSIGNS)];
+  refGrid.innerHTML = REF_ORDER.map(tok => `<button data-tok="${esc(tok)}" aria-label="${esc(label(tok))}, ${spoken(codeFor(tok))}"><span class="g${isProsign(tok) ? ' pro' : ''}">${esc(label(tok))}</span><span class="m">${codeFor(tok)}</span></button>`).join('');
+  function renderRef() {
+    refGrid.querySelectorAll('button').forEach(b => b.classList.toggle('locked', !unlocked(b.dataset.tok)));
+    refBox.classList.toggle('hidden', state.refHidden === true);
+    refToggle.textContent = state.refHidden ? 'Show' : 'Hide'; refToggle.setAttribute('aria-expanded', String(!state.refHidden));
+  }
+  refGrid.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; showChar(b.dataset.tok); play(b.dataset.tok, readoutHooks()); });
+  refToggle.addEventListener('click', () => { state.refHidden = !state.refHidden; persist(); renderRef(); });
+  renderRef();
+
+  // Write-this-in-Morse challenge
+  function newChallenge() {
+    let pool = WORDS.filter(w => w.cat === 'common' || w.cat === 'ham');
+    if (chalMine.checked) { const h = pool.filter(hearableNow); if (h.length) pool = h; }
+    let w; do { w = pool[Math.floor(Math.random() * pool.length)].t; } while (w === chal && pool.length > 1);
+    chal = w; chalWord.textContent = chal; chalIn.value = ''; chalIn.className = 'answer words'; chalMarks.innerHTML = ''; chalResult.textContent = ''; chalResult.className = 'try-result';
+  }
+  function checkChallenge() {
+    const want = tokens(chal).filter(t => t !== ' ');
+    const given = normCode(chalIn.value).trim().split(/\s*\/\s*|\s+/).filter(Boolean);
+    if (!given.length) { chalResult.textContent = 'Type or key the Morse first.'; chalResult.className = 'try-result bad'; return; }
+    let right = 0;
+    chalMarks.innerHTML = want.map((tok, i) => { const ok = given[i] === codeFor(tok); if (ok) right++; recordSent(tok, ok); return `<span class="${ok ? 'done' : 'miss'}" title="${esc(label(tok))} is ${codeFor(tok)}">${esc(label(tok))}</span>`; }).join('');
+    const extra = given.length > want.length ? ` You wrote ${given.length - want.length} extra letter${given.length - want.length === 1 ? '' : 's'}.` : '';
+    chalIn.className = 'answer words ' + (right === want.length && !extra ? 'ok' : 'bad');
+    if (right === want.length && !extra) { chalResult.className = 'try-result ok'; chalResult.innerHTML = `Right: ${esc(chal)}. <small>Another word is ready when you are.</small>`; setTimeout(newChallenge, 1500); }
+    else { chalResult.className = 'try-result bad'; chalResult.innerHTML = `${right} of ${want.length} letters right.${esc(extra)} <small>Hover a red letter for its code, or hear the word and try again.</small>`; }
+  }
+  document.getElementById('chalCheck').addEventListener('click', checkChallenge);
+  chalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkChallenge(); } });
+  document.getElementById('chalNew').addEventListener('click', newChallenge);
+  document.getElementById('chalHear').addEventListener('click', () => { showText(chal); play(chal, { onChar: tok => showChar(tok), onSymbol: readoutHooks().onSymbol, onEnd: () => showText(chal) }); });
+  chalMine.addEventListener('change', newChallenge);
+  newChallenge();
+
+  // ======================================================================
+  // Progress
+  // ======================================================================
+  const progTiles = document.getElementById('progTiles'), ptBody = document.querySelector('#ptable tbody'), progMine = document.getElementById('progMine');
+  let progSortBy = 'weak';
+  const sentAcc = tok => { const h = state.sent[tok] || []; return h.length ? h.reduce((a, b) => a + b, 0) / h.length : null; };
+  const accBar = (m, n) => m === null ? `<span class="untried">not yet</span>` : `<div class="acc"><div class="bar"><i class="${m >= 0.9 ? 'good' : m >= 0.7 ? 'mid' : ''}" style="width:${Math.round(m * 100)}%"></i></div><span class="n">${Math.round(m * 100)}% · ${n}</span></div>`;
+  function renderProgress() {
+    const set = activeSet();
+    const heard = Object.keys(state.history).filter(t => codeFor(t)).length;
+    const solid = set.filter(t => tries(t) >= 5 && mastery(t) >= 0.9).length;
+    const sentN = Object.values(state.sent).reduce((a, h) => a + h.length, 0);
+    const sentOk = Object.values(state.sent).reduce((a, h) => a + h.reduce((x, y) => x + y, 0), 0);
+    progTiles.innerHTML = [
+      [`${state.lesson}<small style="font-size:.5em;color:var(--muted)"> / ${MAX_LESSON}</small>`, 'lesson'],
+      [state.answered ? Math.round(100 * state.correct / state.answered) + '%' : '–', `hearing, ${state.answered} answers`],
+      [sentN ? Math.round(100 * sentOk / sentN) + '%' : '–', `sending, ${sentN} attempts`],
+      [`${solid}<small style="font-size:.5em;color:var(--muted)"> / ${set.length}</small>`, 'solid in this lesson'],
+      [heard, 'characters heard'],
+      [state.course ? 'on' : 'off', 'guided course']
+    ].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    let rows = (progMine.checked ? set : KOCH).map(tok => ({ tok, m: mastery(tok), n: tries(tok), s: sentAcc(tok), sn: (state.sent[tok] || []).length }));
+    const weakKey = r => (r.m === null ? 1.01 : r.m);
+    if (progSortBy === 'weak') rows.sort((a, b) => weakKey(a) - weakKey(b) || KOCH.indexOf(a.tok) - KOCH.indexOf(b.tok));
+    else if (progSortBy === 'alpha') rows.sort((a, b) => label(a.tok).localeCompare(label(b.tok)));
+    ptBody.innerHTML = rows.map(r => `<tr class="${unlocked(r.tok) ? '' : 'locked'}"><td><span class="g${isProsign(r.tok) ? ' pro' : ''}">${esc(label(r.tok))}</span><span class="m">${codeFor(r.tok)}</span></td><td>${accBar(r.m, r.n)}</td><td>${accBar(r.s, r.sn)}</td></tr>`).join('');
+  }
+  document.getElementById('progSort').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; document.querySelectorAll('#progSort button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); progSortBy = b.dataset.sort; renderProgress(); });
+  progMine.addEventListener('change', renderProgress);
+  document.getElementById('progDrill').addEventListener('click', () => { setWordSource(null); weakOnly.checked = true; openTab('listen'); nextQuestion(); });
+
+  // ======================================================================
   // Translate
   // ======================================================================
   const xin = document.getElementById('xin'), xout = document.getElementById('xout');
@@ -2191,7 +2431,7 @@
   // ======================================================================
   // Boot
   // ======================================================================
-  renderLesson(); renderStats(); renderWords();
+  renderLesson(); renderStats(); renderWords(); renderNotesOut();
   const h = location.hash.slice(1);
   if (TABS.includes(h)) openTab(h);
 })();
