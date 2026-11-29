@@ -1,6 +1,8 @@
 # Morse, by ear
 
-A single-page Morse code trainer. No build step, no dependencies beyond two Google Fonts: open `index.html` in a browser.
+A single-page Morse code trainer. **Use it here: https://izbz.github.io/morse-by-ear/**
+
+No build step, no dependencies beyond two Google Fonts: the live site is served straight from `index.html`, and the same file works opened locally in a browser.
 
 - **Learn**: the chart in Koch order across 58 lessons, with a signal lamp, searchable filters, and a try-it strip that reads your space bar keying.
 - **Listen**: graded dictation drills with per-character tracking, a guided course that moves you up when you're ready, and Undo.
