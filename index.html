@@ -232,7 +232,8 @@
   .timing { display: flex; gap: 6px; align-items: center; font-size: 0.8235rem; color: var(--muted); margin-top: 10px; }
   .timing .ruler { flex: 1; height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; position: relative; overflow: hidden; }
   .timing .ruler i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--lamp); }
-  .timing .ruler b { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--ink); left: 33.3%; }
+  .timing .ruler b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); left: 66.7%; }
+  .keypad { -webkit-touch-callout: none; }
 
   /* ---------- words ---------- */
   .wlist { margin-top: 14px; border-top: 1px solid var(--line); }
@@ -613,7 +614,7 @@
     <section class="panel" id="panel-key" role="tabpanel" aria-labelledby="tab-key" tabindex="0">
       <div class="card">
         <h2>Send it yourself</h2>
-        <p class="lede">Hold the pad, or the space bar, to send a tone. A short press is a dit, a long one a dah. Pause briefly to end a character, longer to end a word. The decoder reads your timing against the character speed above.</p>
+        <p class="lede">Hold the pad, or the space bar, to send a tone. A short press is a dit, a long one a dah. Pause briefly to end a character, longer to end a word. The decoder reads your timing against the character speed above; the mark on the ruler is where a dit becomes a dah. On a touch screen the split is set a little later, since a tap lasts longer than a click.</p>
         <div class="keyer" style="margin-top:16px">
           <div>
             <div class="keypad" id="keypad" tabindex="0" role="button" aria-label="Morse key: hold to send">hold to send</div>
@@ -1717,7 +1718,7 @@
   const keypadLearn = document.getElementById('keypadLearn');
   const keypadWords = document.getElementById('keypadWords');
   const pads = [keypad, keypadLearn, keypadWords, document.getElementById('keypadNotes')];
-  const rulers = [...document.querySelectorAll('.ruler i')];
+  const rulers = [...document.querySelectorAll('.ruler i')], markers = [...document.querySelectorAll('.ruler b')];
   const setRuler = w => rulers.forEach(r => { r.style.width = w; });
   const targetChar = document.getElementById('targetChar'), targetMorse = document.getElementById('targetMorse'), targetResult = document.getElementById('targetResult');
   let keyDownAt = 0, keyDownPerf = 0, keyIsDown = false, symbols = '', text = '', gapTimer = null, wordTimer = null, rulerRaf = 0, target = 'K';
@@ -1738,8 +1739,9 @@
     if (state.haptics !== false && navigator.vibrate && ts === undefined && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(8); } catch {} }
     if (activeTab() === 'learn' && tryDone) { symbols = ''; tryDone = false; renderTryPills(); tryResult.textContent = ''; tryResult.className = 'try-result'; }
     if (sendItem && activeTab() === sendTab) { if (sendDone) restartSend(); if (!sendStarted) sendStarted = performance.now(); }
-    const u = units().u * 1000;
-    const tick = () => { if (!keyIsDown) return; setRuler(Math.min(100, (performance.now() - keyDownPerf) / (3 * u) * 100) + '%'); rulerRaf = requestAnimationFrame(tick); };
+    const sp = splitPreview();
+    markers.forEach(m => { m.style.left = (sp.thr / sp.full * 100) + '%'; });
+    const tick = () => { if (!keyIsDown) return; setRuler(Math.min(100, (performance.now() - keyDownPerf) / sp.full * 100) + '%'); rulerRaf = requestAnimationFrame(tick); };
     tick();
   }
   function keyUp(ts) {
@@ -1783,8 +1785,19 @@
   // Dit/dah threshold and gap unit: from the settings, or from the sender's own recent elements.
   const adaptive = document.getElementById('adaptive'), adaptiveWpm = document.getElementById('adaptiveWpm');
   let durs = [], lastHeldAt = 0, lastU = 0;
+  // A finger on glass holds longer than a mouse click, and phones add a little release delay,
+  // so touch presses get a floor under the dit/dah split and the gap unit.
+  const TOUCH_MIN_SPLIT = 200, TOUCH_MIN_U = 95;
+  let pressTouch = false;
+  function withTouchFloor(r) { return pressTouch ? { thr: Math.max(r.thr, TOUCH_MIN_SPLIT), u: Math.max(r.u, TOUCH_MIN_U) } : r; }
   function timing(held) {
-    const r = timing0(held); lastU = r.u; return r;
+    const r = withTouchFloor(timing0(held)); lastU = r.u; return r;
+  }
+  // What the ruler should show for the press in progress: the split and the full dah length.
+  function splitPreview() {
+    const u0 = units().u * 1000;
+    const r = withTouchFloor({ thr: kp.thr * u0, u: u0 });
+    return { thr: r.thr, full: Math.max(kp.dah * r.u, r.thr * 1.5) };
   }
   function timing0(held) {
     const u0 = units().u * 1000;
@@ -1868,10 +1881,11 @@
     wordTimer = setTimeout(() => { if (text && !text.endsWith(' ')) { text += ' '; renderDecoded(); } }, Math.max(0.5, kp.word - kp.letter) * (lastU || units().u * 1000));
   }
   pads.forEach(pad => {
-    pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch {} keyDown(); });
-    pad.addEventListener('pointerup', keyUp);
-    pad.addEventListener('pointercancel', keyUp);
-    pad.addEventListener('lostpointercapture', keyUp);
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); pressTouch = e.pointerType === 'touch' || e.pointerType === 'pen'; try { pad.setPointerCapture(e.pointerId); } catch {} keyDown(); });
+    pad.addEventListener('contextmenu', e => e.preventDefault());
+    pad.addEventListener('pointerup', () => keyUp());
+    pad.addEventListener('pointercancel', () => keyUp());
+    pad.addEventListener('lostpointercapture', () => keyUp());
   });
   document.addEventListener('keydown', e => {
     if (e.code !== 'Space') return;
@@ -1879,10 +1893,10 @@
     if (t !== 'key' && t !== 'notes' && !(t === 'learn' && tryTarget) && !(sendItem && t === sendTab)) return;
     const a = document.activeElement;
     if (a && ['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(a.tagName) && !pads.includes(a)) return;
-    e.preventDefault(); keyDown();
+    e.preventDefault(); pressTouch = false; keyDown();
   });
   document.addEventListener('keyup', e => { if (e.code === 'Space' && keyIsDown) { e.preventDefault(); keyUp(); } });
-  window.addEventListener('blur', keyUp);
+  window.addEventListener('blur', () => keyUp());
   document.getElementById('keyNext').addEventListener('click', setTarget);
   document.getElementById('keyClear').addEventListener('click', () => { text = ''; symbols = ''; tape.textContent = ''; renderDecoded(); keypad.focus(); });
   setTarget(); renderDecoded();
