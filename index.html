@@ -100,6 +100,31 @@
   .speed input[type=range] { width: 120px; accent-color: var(--ink); }
   .speed output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
 
+  .stick { position: sticky; top: var(--nav-h, 49px); z-index: 4; background: var(--bg); padding: 4px 0 10px; }
+  .speed-toggle { display: none; }
+  /* Compact player: on phones, and on any screen once the page is scrolled. */
+  .signal.compact { grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 14px; align-items: center; }
+  .signal.compact .speed-toggle { display: block; position: absolute; top: 10px; right: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: .8235rem; font-weight: 600; color: var(--muted); }
+  .signal.compact .lamp { width: 56px; height: 56px; box-shadow: inset 0 -3px 8px rgba(0,0,0,.35), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--line); }
+  .signal.compact .lamp.on { box-shadow: inset 0 -2px 6px rgba(120,60,0,.25), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--line), 0 0 30px 6px rgba(242,169,59,.55); }
+  .signal.compact .lamp::after { inset: 7px; }
+  .signal.compact .readout { padding-right: 70px; }
+  .signal.compact .readout .char { font-size: 2.4rem; min-height: 2.6rem; }
+  .signal.compact .readout .char.small { font-size: 1.3rem; min-height: 2.6rem; }
+  .signal.compact .pills { margin: 6px 0 4px; gap: 6px; }
+  .signal.compact .pill { height: 12px; border-radius: 6px; }
+  .signal.compact .pill.dit { width: 12px; }
+  .signal.compact .pill.dah { width: 36px; }
+  .signal.compact .spoken { font-size: .76rem; }
+  .signal.compact .speed { display: none; grid-column: 1 / -1; justify-items: start; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .signal.compact.show-speed .speed { display: grid; }
+  .signal.compact .speed label { justify-items: start; }
+  #stick .try { margin-top: 10px; background: var(--surface); position: relative; }
+  .try-close { position: absolute; top: 12px; right: 14px; }
+  #stick .try .try-head { padding-right: 90px; }
+  .tips { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: .8235rem; color: var(--muted); }
+  .tips kbd { margin-right: 2px; }
+
   /* ---------- panels ---------- */
   main { margin-top: 20px; }
   .panel { display: none; }
@@ -336,12 +361,11 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (max-width: 760px) {
-    .signal { grid-template-columns: 1fr; padding: 20px; }
-    .lamp { width: 110px; height: 110px; }
-    .readout .char { font-size: 3.765rem; min-height: 64px; }
-    .readout .char.small { font-size: 1.765rem; min-height: 64px; }
-    .speed { justify-items: start; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-    .speed label { justify-items: start; }
+    .stick { display: contents; }
+    .signal { position: sticky; top: var(--nav-h, 49px); z-index: 4; }
+    #stick .try { margin-top: 10px; }
+    #stick .try .try-head { padding-right: 0; padding-top: 34px; }
+    .try-close { top: 10px; right: 12px; }
     .keyer, .xlate, .drill { grid-template-columns: 1fr; }
     .stats { text-align: left; }
     h1 .code { display: none; }
@@ -380,14 +404,17 @@
     <button role="tab" id="tab-translate" aria-controls="panel-translate" aria-selected="false" tabindex="-1" data-tab="translate">Translate</button>
   </nav>
 
+  <div id="stickSentinel" aria-hidden="true"></div>
+  <div class="stick" id="stick">
   <section class="signal" aria-label="Signal lamp">
+    <button class="speed-toggle" id="speedToggle" aria-expanded="false" aria-controls="speedBox">Sound</button>
     <div class="lamp" id="lamp" aria-hidden="true"></div>
     <div class="readout">
       <div class="char empty" id="roChar">·</div>
       <div class="pills" id="roPills"></div>
       <div class="spoken" id="roSpoken">Pick a character to hear it.</div>
     </div>
-    <div class="speed">
+    <div class="speed" id="speedBox">
       <label><span>Character speed <output id="wpmOut">18</output> wpm</span>
         <input type="range" id="wpm" min="10" max="30" value="18">
       </label>
@@ -402,6 +429,24 @@
       </label>
     </div>
   </section>
+        <div class="try" id="try" hidden>
+          <button class="btn quiet small try-close" id="tryClose" aria-label="Close sending practice">Close</button>
+          <div class="try-head">
+            <span style="color:var(--muted)">Now you send</span>
+            <span class="big" id="tryChar">K</span>
+            <span class="m" id="tryCode">-.-</span>
+            <button class="btn quiet small" id="tryHear">Hear it again</button>
+          </div>
+          <div class="try-body">
+            <div class="keypad small" id="keypadLearn" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
+            <div>
+              <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
+              <div class="pills ypills" id="tryPills"></div>
+              <div class="try-result" id="tryResult" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+  </div>
 
   <main>
     <!-- LEARN -->
@@ -437,24 +482,17 @@
         </div>
         <div class="row" style="margin-top:14px">
           <button class="btn" id="playSet">Play the current set</button>
+          <button class="btn quiet" id="drillSet">Drill this set in Listen</button>
           <button class="btn quiet" id="playAll">Play everything</button>
         </div>
-
-        <div class="try" id="try" hidden>
-          <div class="try-head">
-            <span style="color:var(--muted)">Now you send</span>
-            <span class="big" id="tryChar">K</span>
-            <span class="m" id="tryCode">-.-</span>
-            <button class="btn quiet small" id="tryHear">Hear it again</button>
-          </div>
-          <div class="try-body">
-            <div class="keypad small" id="keypadLearn" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
-            <div>
-              <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
-              <div class="pills ypills" id="tryPills"></div>
-              <div class="try-result" id="tryResult" aria-live="polite"></div>
-            </div>
-          </div>
+        <div class="tips" aria-label="Keyboard tips">
+          <span><kbd>P</kbd> play the set</span>
+          <span><kbd>Enter</kbd> drill it in Listen</span>
+          <span><kbd>]</kbd> next lesson</span>
+          <span><kbd>[</kbd> previous lesson</span>
+          <span>click a character, then hold <kbd>Space</kbd> to send it</span>
+          <span><kbd>H</kbd> hear it again</span>
+          <span><kbd>?</kbd> all shortcuts</span>
         </div>
 
         <div class="toolbar">
@@ -764,6 +802,7 @@
       <tr><td><kbd>,</kbd></td><td>Settings: theme, paddle or straight key</td></tr>
       <tr><th colspan="2">Learn</th></tr>
       <tr><td><kbd>P</kbd></td><td>Play the current set</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Drill the current set in Listen</td></tr>
       <tr><td><kbd>H</kbd></td><td>Hear the character you're trying again</td></tr>
       <tr><td><kbd>Space</kbd></td><td>Hold to send the selected character</td></tr>
       <tr><th colspan="2">Listen</th></tr>
@@ -1033,6 +1072,7 @@
   const tabs = [...document.querySelectorAll('nav [role=tab]')];
   function openTab(name) {
     tabs.forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    document.getElementById('try').hidden = !(name === 'learn' && tryTarget);
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     stop();
     if (name === 'listen') answer.focus();
@@ -1040,6 +1080,21 @@
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
   }
   tabs.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+  // Sticky offsets follow the real tab bar height.
+  const navEl = document.querySelector('nav[role=tablist]');
+  const setNavH = () => document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight + 'px');
+  setNavH(); window.addEventListener('resize', setNavH);
+  const speedToggle = document.getElementById('speedToggle'), signalEl = document.querySelector('.signal');
+  speedToggle.addEventListener('click', () => { const on = signalEl.classList.toggle('show-speed'); speedToggle.setAttribute('aria-expanded', String(on)); });
+  // The player shrinks to a compact row on phones, and on any screen once the page has scrolled past it.
+  const narrow = matchMedia('(max-width: 760px)');
+  let scrolledPast = false;
+  const applyCompact = () => { const on = narrow.matches || scrolledPast; signalEl.classList.toggle('compact', on); if (!on) { signalEl.classList.remove('show-speed'); speedToggle.setAttribute('aria-expanded', 'false'); } };
+  narrow.addEventListener('change', applyCompact);
+  new IntersectionObserver(([en]) => { scrolledPast = !en.isIntersecting; applyCompact(); }, { rootMargin: `-${navEl.offsetHeight + 2}px 0px 0px 0px`, threshold: 0 }).observe(document.getElementById('stickSentinel'));
+  applyCompact();
+  function drillSet() { setWordSource(null); openTab('listen'); nextQuestion(); }
+  document.getElementById('drillSet').addEventListener('click', drillSet);
   document.querySelector('nav[role=tablist]').addEventListener('keydown', e => {
     const i = tabs.indexOf(document.activeElement); if (i < 0) return;
     let j = null;
@@ -1174,6 +1229,7 @@
     if (e.key === '[') { e.preventDefault(); setLesson(state.lesson - 1); return; }
     if (e.key === ']') { e.preventDefault(); setLesson(state.lesson + 1, { intro: true }); return; }
     if (t === 'learn' && k === 'p') { e.preventDefault(); playSequence(activeSet()); return; }
+    if (t === 'learn' && e.key === 'Enter' && !pads.includes(el)) { e.preventDefault(); drillSet(); return; }
     if (t === 'learn' && k === 'h' && tryTarget) { e.preventDefault(); showChar(tryTarget); play(tryTarget, readoutHooks()); return; }
     if (t === 'listen' && k === 's') { e.preventDefault(); nextQuestion(); return; }
     if (t === 'key' && k === 'n') { e.preventDefault(); setTarget(); return; }
@@ -1311,7 +1367,7 @@
     renderCourse();
     const ready = readyToAdvance() && !state.course;
     nudge.classList.toggle('show', ready);
-    if (ready) nudgeText.textContent = `You're hearing every character in this set at 90% or better. Lesson ${state.lesson + 1} adds ${label(KOCH[state.lesson + 1])}.`;
+    if (ready) nudgeText.innerHTML = `You're hearing every character in this set at 90% or better. Lesson ${state.lesson + 1} adds ${esc(label(KOCH[state.lesson + 1]))}. Press <kbd>]</kbd> or`;
     renderChart();
   }
 
@@ -1672,6 +1728,7 @@
     if (tok) { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
   }
   document.getElementById('tryHear').addEventListener('click', () => { if (tryTarget) { showChar(tryTarget); play(tryTarget, readoutHooks()); } keypadLearn.focus({ preventScroll: true }); });
+  document.getElementById('tryClose').addEventListener('click', () => { tryTarget = null; tryBox.hidden = true; glyphs.forEach(x => x.classList.remove('selected')); });
 
   function endChar() {
     if (!symbols) return;
