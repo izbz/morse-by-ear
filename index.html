@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse, by ear</title>
+<meta name="description" content="Learn Morse code by sound: a signal lamp, graded listening drills, a key you can tap, and an index of words and phrases to listen to.">
+<script>try{var t=(JSON.parse(localStorage.getItem('morse-by-ear')||'{}').theme)||'system';document.documentElement.dataset.theme=(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E4EAF0;
+    --surface: #FFFFFF;
+    --surface-2: #F3F6F9;
+    --ink: #172230;
+    --muted: #5A6A7B;
+    --line: #C7D2DD;
+    --lamp-off: #2A3444;
+    --lamp: #F2A93B;
+    --lamp-deep: #D98A12;
+    --lamp-soft: #FBE8C4;
+    --ok: #1E7A6C;
+    --ok-soft: #D7EEEA;
+    --bad: #B5452F;
+    --bad-soft: #F6DED8;
+    --focus: #2E5BFF;
+    --on-ink: #FFFFFF;
+    --pad-2: #E6ECF2;
+    --pad-shadow: #B9C5D1;
+    --meter-track: rgba(23,34,48,.12);
+    --backdrop: rgba(23,34,48,.45);
+    --radius: 10px;
+    --sans: "Bricolage Grotesque", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #141B24;
+    --surface: #1C2530;
+    --surface-2: #243040;
+    --ink: #E8EEF4;
+    --muted: #9AA8B8;
+    --line: #35445A;
+    --lamp-off: #0E1319;
+    --lamp-soft: #3B2F16;
+    --ok: #4FC3B0;
+    --ok-soft: #173530;
+    --bad: #E8826E;
+    --bad-soft: #42211B;
+    --focus: #7D9BFF;
+    --on-ink: #141B24;
+    --pad-2: #1A2330;
+    --pad-shadow: #0B1016;
+    --meter-track: rgba(232,238,244,.15);
+    --backdrop: rgba(0,0,0,.6);
+  }
+  html { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 106.25%; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; min-height: 100vh; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  ::selection { background: var(--lamp); color: #172230; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 1.765rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; font-variation-settings: "opsz" 96; }
+  h1 .code { font-family: var(--mono); font-weight: 500; font-size: 0.6em; color: var(--muted); margin-left: 10px; letter-spacing: 0.05em; vertical-align: 2px; }
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin: 0 0 20px; background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav button { flex: none; border: 0; background: transparent; padding: 12px 18px 10px; margin-bottom: -2px; font-weight: 600; font-size: 1rem; color: var(--muted); border-bottom: 3px solid transparent; border-radius: 0; }
+  nav button:hover { color: var(--ink); }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  nav button:focus-visible { outline-offset: -3px; }
+
+  /* ---------- lamp ---------- */
+  .signal { display: grid; grid-template-columns: 180px 1fr auto; gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px; }
+  .lamp { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3C4A5E, var(--lamp-off) 70%); box-shadow: inset 0 -6px 14px rgba(0,0,0,.35), 0 0 0 10px var(--surface-2), 0 0 0 11px var(--line); transition: background .06s linear, box-shadow .06s linear; position: relative; justify-self: center; }
+  .lamp::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); }
+  .lamp.on { background: radial-gradient(circle at 40% 35%, #FFD57A, var(--lamp) 55%, var(--lamp-deep) 100%); box-shadow: inset 0 -4px 10px rgba(120,60,0,.25), 0 0 0 10px var(--surface-2), 0 0 0 11px var(--line), 0 0 60px 10px rgba(242,169,59,.55); }
+  .readout { min-width: 0; }
+  .readout .char { font-size: 5.647rem; line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variation-settings: "opsz" 96; min-height: 96px; overflow-wrap: anywhere; }
+  .readout .char.small { font-size: 2.588rem; min-height: 96px; display: flex; align-items: center; font-weight: 400; letter-spacing: 0; }
+  .readout .char.empty { color: var(--line); }
+  .pills { display: flex; gap: 10px; align-items: center; margin: 14px 0 8px; min-height: 22px; flex-wrap: wrap; }
+  .pill { height: 20px; border-radius: 10px; background: var(--line); transition: background .05s linear; }
+  .pill.dit { width: 20px; }
+  .pill.dah { width: 60px; }
+  .pill.lit { background: var(--lamp); }
+  .pill.done { background: var(--ink); }
+  .spoken { font-family: var(--mono); color: var(--muted); font-size: 0.8824rem; min-height: 22px; }
+  .speed { display: grid; grid-template-columns: auto auto; gap: 12px 20px; align-self: start; font-size: 0.8235rem; color: var(--muted); }
+  .speed label { display: grid; gap: 4px; justify-items: end; white-space: nowrap; }
+  .speed input[type=range] { width: 120px; accent-color: var(--ink); }
+  .speed output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+
+  /* ---------- panels ---------- */
+  main { margin-top: 20px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px; }
+  .card + .card { margin-top: 16px; }
+  .welcome { border-color: var(--lamp); box-shadow: 0 0 0 3px var(--lamp-soft); }
+  h2 { font-size: 1.294rem; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 6px; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .lede { color: var(--muted); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+  .btn:hover { opacity: .88; }
+  .btn.quiet { background: transparent; color: var(--ink); }
+  .btn.quiet:hover { background: var(--surface-2); }
+  .btn.small { padding: 8px 16px; min-height: 40px; font-size: 0.8824rem; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  kbd { font-family: var(--mono); font-size: 0.7647rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--surface-2); }
+  select { border: 1px solid var(--line); border-radius: 999px; padding: 7px 34px 7px 14px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23172230' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center; appearance: none; -webkit-appearance: none; font-weight: 600; font-size: 0.8824rem; }
+  :root[data-theme="dark"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23E8EEF4' stroke-width='1.8'/%3E%3C/svg%3E"); }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8824rem; color: var(--muted); cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
+  .check { min-height: 40px; }
+  .check input:checked + span { color: var(--ink); }
+
+  /* search + chips toolbar */
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+  .search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; background: var(--surface-2); min-width: 0; }
+  .search:focus-within { border-color: var(--ink); background: var(--surface); }
+  .search svg { flex: none; color: var(--muted); }
+  .search input { border: 0; background: transparent; padding: 9px 0; width: 100%; min-width: 0; outline: none; }
+  .search kbd { flex: none; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 15px; min-height: 40px; font-size: 0.8824rem; font-weight: 600; color: var(--muted); }
+  .chip:hover { border-color: var(--ink); color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .count { font-size: 0.8235rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* lesson stepper */
+  .lesson { display: flex; align-items: center; gap: 10px; }
+  .lesson button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1.176rem; line-height: 1; }
+  .lesson button:hover { background: var(--surface-2); }
+  .lesson button:disabled { opacity: .35; }
+  .lesson-set { font-family: var(--mono); color: var(--muted); font-size: 0.8235rem; letter-spacing: 0.15em; line-height: 1.9; }
+  .lesson-set b { color: var(--ink); font-weight: 500; }
+  .stage { font-size: 0.8824rem; color: var(--muted); margin-top: 6px; }
+  .nudge { display: none; margin-top: 14px; padding: 12px 16px; border-radius: var(--radius); background: var(--ok-soft); color: var(--ok); font-weight: 600; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .nudge.show { display: flex; }
+  .nudge button { border: 1px solid var(--ok); background: var(--ok); color: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 600; }
+
+  /* ---------- chart ---------- */
+  .chart { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-top: 16px; }
+  .glyph { position: relative; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 12px 12px 10px; text-align: left; display: grid; gap: 6px; transition: border-color .1s; }
+  .glyph:hover { border-color: var(--ink); }
+  .glyph.locked { opacity: .38; }
+  .glyph .g { font-size: 1.647rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+  .glyph .g.pro { font-size: 1.059rem; font-weight: 700; letter-spacing: .04em; padding-top: 6px; }
+  .glyph .g.pro::before { content: "‾"; display: block; height: 6px; line-height: 0; color: var(--muted); font-weight: 400; }
+  .glyph .m { font-family: var(--mono); font-size: 0.8235rem; color: var(--muted); letter-spacing: 0.12em; overflow-wrap: anywhere; }
+  .glyph .nm { font-size: 0.7059rem; color: var(--muted); line-height: 1.2; min-height: 14px; }
+  .glyph .bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .glyph .bar i { display: block; height: 100%; width: 0; background: var(--ok); }
+  .glyph.playing { border-color: var(--lamp); box-shadow: 0 0 0 3px rgba(242,169,59,.35); }
+  .glyph .new { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--lamp); }
+  .empty-state { margin-top: 18px; padding: 24px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); text-align: center; }
+
+  /* ---------- listen ---------- */
+  .drill { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+  .answer { font-family: var(--mono); font-size: 2.588rem; letter-spacing: 0.2em; border: 0; border-bottom: 3px solid var(--line); background: transparent; width: 100%; padding: 8px 0; text-transform: uppercase; outline: none; }
+  .answer.words { font-size: 1.765rem; letter-spacing: .08em; }
+  .answer::placeholder { color: var(--line); font-family: var(--sans); letter-spacing: 0; font-size: 1.176rem; text-transform: none; }
+  .answer:focus { border-bottom-color: var(--ink); }
+  .answer.ok { border-bottom-color: var(--ok); color: var(--ok); }
+  .answer.bad { border-bottom-color: var(--bad); color: var(--bad); }
+  .verdict { min-height: 28px; font-weight: 600; margin-top: 8px; overflow-wrap: anywhere; }
+  .verdict.ok { color: var(--ok); }
+  .verdict.bad { color: var(--bad); }
+  .verdict .m { font-family: var(--mono); font-weight: 500; letter-spacing: .15em; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 18px; font-size: 0.8235rem; color: var(--muted); text-align: right; }
+  .stats b { display: block; font-size: 1.529rem; color: var(--ink); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 8px 14px; min-height: 38px; font-weight: 600; color: var(--muted); font-size: 0.8824rem; }
+  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); }
+  .weak { margin-top: 18px; font-size: 0.8824rem; color: var(--muted); }
+  .weak .m { font-family: var(--mono); color: var(--ink); letter-spacing: .1em; }
+  .source { display: none; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--lamp-soft); font-size: 0.8824rem; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .source.show { display: flex; }
+  .source button { border: 0; background: transparent; text-decoration: underline; font-weight: 600; padding: 0; }
+
+  /* ---------- key ---------- */
+  .keyer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .keyer > * { min-width: 0; }
+  .keypad { user-select: none; -webkit-user-select: none; touch-action: none; height: 180px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--surface-2), var(--pad-2)); display: grid; place-items: center; font-weight: 700; font-size: 1.176rem; color: var(--muted); box-shadow: 0 6px 0 var(--pad-shadow); transition: transform .05s, box-shadow .05s, background .05s; }
+  .keypad.down { transform: translateY(5px); box-shadow: 0 1px 0 var(--pad-shadow); background: linear-gradient(180deg, #FFE1A8, var(--lamp)); color: #172230; }
+  .tape { font-family: var(--mono); font-size: 0.9412rem; letter-spacing: .1em; min-height: 28px; color: var(--muted); margin-top: 12px; overflow-wrap: anywhere; }
+  .decoded { font-size: 2.118rem; font-weight: 600; letter-spacing: .08em; line-height: 1.3; min-height: 56px; max-height: 190px; overflow-y: auto; border-bottom: 3px solid var(--line); padding-bottom: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-variation-settings: "opsz" 96; }
+  .decoded .cursor { display: inline-block; width: 3px; height: 32px; background: var(--ink); vertical-align: -5px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .target { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .target .t { font-size: 2.588rem; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+  .target .m { font-family: var(--mono); letter-spacing: .15em; color: var(--muted); }
+  .target .result { font-weight: 600; }
+  .target .result.ok { color: var(--ok); }
+  .target .result.bad { color: var(--bad); }
+  .timing { display: flex; gap: 6px; align-items: center; font-size: 0.8235rem; color: var(--muted); margin-top: 10px; }
+  .timing .ruler { flex: 1; height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; position: relative; overflow: hidden; }
+  .timing .ruler i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--lamp); }
+  .timing .ruler b { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--ink); left: 33.3%; }
+
+  /* ---------- words ---------- */
+  .wlist { margin-top: 14px; border-top: 1px solid var(--line); }
+  .witem { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+  .wplay { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.4fr) auto; gap: 16px; align-items: center; text-align: left; border: 0; background: transparent; padding: 12px 8px; border-radius: 0; }
+  .wplay:hover { background: var(--surface-2); }
+  .wsend { flex: none; border: 0; background: transparent; padding: 0 18px; min-width: 72px; font-weight: 600; font-size: 0.8824rem; color: var(--muted); border-left: 1px solid var(--line); margin: 6px 0; }
+  .wsend:hover { color: var(--ink); background: var(--surface-2); }
+  .witem.playing .wplay { background: var(--lamp-soft); }
+  .witem.sending .wplay { box-shadow: inset 3px 0 0 var(--ink); }
+  .witem.locked .t, .witem.locked .m { opacity: .45; }
+  .witem .t { font-size: 1.176rem; font-weight: 600; letter-spacing: .02em; overflow-wrap: anywhere; }
+  .witem .t.pro { letter-spacing: .06em; }
+  .witem .meaning { font-size: 0.8824rem; color: var(--muted); }
+  .witem .m { font-family: var(--mono); font-size: 0.7647rem; color: var(--muted); letter-spacing: .1em; overflow-wrap: anywhere; grid-column: 1 / -1; margin-top: -6px; }
+  .witem .cat { font-size: 0.7647rem; color: var(--muted); white-space: nowrap; }
+  .witem .cat.locked { color: var(--bad); }
+  .wactions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ---------- translate ---------- */
+  .xlate { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  textarea { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--surface-2); line-height: 1.5; }
+  textarea:focus { border-color: var(--ink); outline: none; }
+  .out { font-family: var(--mono); letter-spacing: .12em; line-height: 1.9; min-height: 150px; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; white-space: pre-wrap; word-break: break-word; }
+  .out .w { color: var(--line); }
+  .out .hl { background: var(--lamp); color: var(--ink); border-radius: 3px; }
+  .field-label { font-size: 0.8235rem; color: var(--muted); margin-bottom: 6px; }
+
+  /* ---------- try it (Learn) ---------- */
+  .try { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--surface-2); }
+  .try-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .try-head .big { font-size: 1.647rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+  .try-head .m { font-family: var(--mono); color: var(--muted); letter-spacing: .15em; }
+  .try-head .btn { margin-left: auto; }
+  .try-body { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+  .keypad.small { height: 110px; font-size: 0.9412rem; padding: 0 16px; text-align: center; line-height: 1.3; background: linear-gradient(180deg, var(--surface), var(--pad-2)); }
+  .keypad.small.down { background: linear-gradient(180deg, #FFE1A8, var(--lamp)); }
+  .try .timing { margin-top: 0; }
+  .ypills { margin: 12px 0 8px; }
+  .pill.good { background: var(--ok); }
+  .pill.off { background: var(--bad); }
+  .pill.ghost { background: transparent; border: 2px dashed var(--line); height: 16px; }
+  .try-result { font-weight: 600; min-height: 24px; }
+  .try-result.ok { color: var(--ok); }
+  .try-result.bad { color: var(--bad); }
+  .try-result .m { font-family: var(--mono); font-weight: 500; letter-spacing: .15em; }
+  .try-result small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8235rem; }
+  .glyph.selected { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .send-text { font-size: 1.765rem; font-weight: 600; letter-spacing: .06em; line-height: 1.3; margin: 0 0 8px; overflow-wrap: anywhere; font-variation-settings: "opsz" 96; }
+  .send-text span { color: var(--line); border-bottom: 3px solid transparent; }
+  .send-text span.done { color: var(--ok); }
+  .send-text span.cur { color: #172230; background: var(--lamp); border-radius: 6px; padding: 0 .12em; box-shadow: 0 0 0 3px var(--lamp); border-bottom-color: transparent; }
+  .send-text span.miss { color: #fff; background: var(--bad); box-shadow: 0 0 0 3px var(--bad); border-bottom-color: transparent; }
+  .send-text span.cur.miss { background: var(--bad); box-shadow: 0 0 0 3px var(--bad); }
+  .send-text span.done + span.cur { margin-left: .04em; }
+  .send-text .sp { display: inline-block; width: .6em; }
+  .send-meta { font-size: 0.8235rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* ---------- course, lesson line, help ---------- */
+  .course-row { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.8824rem; }
+  .course-row.on { background: var(--lamp-soft); }
+  .course-row .lead { font-weight: 600; }
+  .course-row .note { color: var(--muted); }
+  .lesson-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font-size: 0.8824rem; }
+  .lesson-line .tiny { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1.059rem; line-height: 1; padding: 0; }
+  .lesson-line .tiny:disabled { opacity: .35; }
+  .lesson-line .set { font-family: var(--mono); font-size: 0.7647rem; letter-spacing: .15em; color: var(--muted); }
+  .lesson-line .set b { color: var(--ink); font-weight: 500; }
+  .progress { display: none; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--lamp-soft); font-size: 0.8824rem; }
+  .progress.show { display: block; }
+  .progress .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  .progress .top b { font-weight: 700; }
+  .progress .meter { height: 6px; background: var(--meter-track); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .progress .meter i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .3s; }
+  .progress .sub { color: var(--muted); font-size: 0.8235rem; margin-top: 6px; }
+  .progress button { border: 0; background: transparent; text-decoration: underline; font-weight: 600; padding: 0; }
+  .flash-veil { position: fixed; inset: 0; pointer-events: none; z-index: 20; box-shadow: inset 0 0 0 14px var(--lamp); opacity: 0; }
+  html.flash-on .flash-veil { opacity: 1; }
+  .help-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-weight: 700; color: var(--muted); align-self: center; }
+  .help-btn:hover { color: var(--ink); border-color: var(--ink); }
+  .help { position: fixed; inset: 0; background: var(--backdrop); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .help.show { display: flex; }
+  .help .card { max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; }
+  .help .card.wide { max-width: 720px; }
+  .setting { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
+  .setting h3 { font-size: 1.059rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .setting .lede { font-size: 0.8824rem; }
+  .help table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.8824rem; }
+  .help td { padding: 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .help td:first-child { width: 120px; white-space: nowrap; }
+  .help th { text-align: left; padding: 12px 0 4px; font-size: 0.8235rem; color: var(--muted); font-weight: 600; }
+
+  /* ---------- external paddle ---------- */
+  .meters { display: grid; gap: 8px; margin-top: 14px; }
+  .meter-row { display: grid; grid-template-columns: 48px 1fr 56px; gap: 10px; align-items: center; font-size: 0.8235rem; color: var(--muted); }
+  .meter-row .bar { position: relative; height: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .meter-row .bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--ink); opacity: .75; }
+  .meter-row .bar b { position: absolute; top: -1px; bottom: -1px; width: 3px; border-radius: 2px; display: none; }
+  .meter-row .bar b.open { background: var(--muted); }
+  .meter-row .bar b.dit { background: var(--ok); }
+  .meter-row .bar b.dah { background: var(--lamp-deep); }
+  .meter-row .db { font-variant-numeric: tabular-nums; text-align: right; font-family: var(--mono); font-size: 0.7647rem; }
+  .cal { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius); background: var(--lamp-soft); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .cal .step { font-weight: 700; font-size: 1.059rem; }
+  .cal .count { font-family: var(--mono); font-size: 1.059rem; color: var(--ink); min-width: 3ch; }
+  .paddle-state { display: inline-flex; gap: 14px; font-size: 0.8235rem; color: var(--muted); }
+  .paddle-state span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--line); margin-right: 6px; vertical-align: 0; }
+  .paddle-state span.on::before { background: var(--lamp); box-shadow: 0 0 6px var(--lamp); }
+  .ext-mode { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--surface-2); font-size: 0.8824rem; }
+  .ext-mode.ok { background: var(--ok-soft); color: var(--ok); }
+  .ext-mode.bad { background: var(--bad-soft); color: var(--bad); }
+  .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; margin-top: 12px; }
+  .tgrid label { display: grid; gap: 4px; font-size: 0.8235rem; color: var(--muted); }
+  .tgrid label span { display: flex; justify-content: space-between; gap: 10px; }
+  .tgrid output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tgrid input[type=range] { width: 100%; accent-color: var(--ink); }
+  .tgrid input[type=range]:disabled { opacity: .4; }
+  .tgrid select { justify-self: start; }
+  .tgrid label.check { display: inline-flex; margin-top: 2px; }
+  @media (max-width: 760px) { .tgrid { grid-template-columns: 1fr; } }
+  details { margin-top: 14px; font-size: 0.8824rem; color: var(--muted); }
+  summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  details li { margin: 6px 0; }
+
+  .hint { font-size: 0.8235rem; color: var(--muted); margin-top: 14px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    .signal { grid-template-columns: 1fr; padding: 20px; }
+    .lamp { width: 110px; height: 110px; }
+    .readout .char { font-size: 3.765rem; min-height: 64px; }
+    .readout .char.small { font-size: 1.765rem; min-height: 64px; }
+    .speed { justify-items: start; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+    .speed label { justify-items: start; }
+    .keyer, .xlate, .drill { grid-template-columns: 1fr; }
+    .stats { text-align: left; }
+    h1 .code { display: none; }
+    nav { margin-left: -20px; margin-right: -20px; padding: 0 12px; }
+    nav button { padding: 12px 12px 10px; font-size: 0.9412rem; }
+    .wplay { grid-template-columns: 1fr auto; }
+    .try-body { grid-template-columns: 1fr; }
+    .wplay .meaning { grid-column: 1 / -1; }
+  }
+  @media (pointer: coarse) {
+    .chip, .btn.small, .seg button, .lesson-line .tiny, .lesson button, .help-btn, .wsend { min-height: 44px; }
+    .lesson-line .tiny, .lesson button, .help-btn { width: 44px; height: 44px; }
+    .glyph { padding: 14px 12px 12px; }
+    .speed input[type=range] { height: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lamp, .pill, .keypad, .glyph { transition: none; }
+    .decoded .cursor { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Morse, by ear<span class="code">-- --- .-. ... .</span></h1>
+    <span class="row" style="gap:8px">
+      <button class="help-btn" id="settingsBtn" aria-label="Settings" title="Settings (,)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="help-btn" id="helpBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </span>
+  </header>
+  <nav role="tablist" aria-label="Modes">
+    <button role="tab" id="tab-learn" aria-controls="panel-learn" aria-selected="true" data-tab="learn">Learn</button>
+    <button role="tab" id="tab-listen" aria-controls="panel-listen" aria-selected="false" tabindex="-1" data-tab="listen">Listen</button>
+    <button role="tab" id="tab-key" aria-controls="panel-key" aria-selected="false" tabindex="-1" data-tab="key">Key</button>
+    <button role="tab" id="tab-words" aria-controls="panel-words" aria-selected="false" tabindex="-1" data-tab="words">Words</button>
+    <button role="tab" id="tab-translate" aria-controls="panel-translate" aria-selected="false" tabindex="-1" data-tab="translate">Translate</button>
+  </nav>
+
+  <section class="signal" aria-label="Signal lamp">
+    <div class="lamp" id="lamp" aria-hidden="true"></div>
+    <div class="readout">
+      <div class="char empty" id="roChar">·</div>
+      <div class="pills" id="roPills"></div>
+      <div class="spoken" id="roSpoken">Pick a character to hear it.</div>
+    </div>
+    <div class="speed">
+      <label><span>Character speed <output id="wpmOut">18</output> wpm</span>
+        <input type="range" id="wpm" min="10" max="30" value="18">
+      </label>
+      <label><span>Spacing <output id="fwpmOut">10</output> wpm</span>
+        <input type="range" id="fwpm" min="5" max="30" value="10">
+      </label>
+      <label><span>Pitch <output id="pitchOut">620</output> Hz</span>
+        <input type="range" id="pitch" min="400" max="900" step="10" value="620">
+      </label>
+      <label><span>Volume <output id="volOut">75</output>%</span>
+        <input type="range" id="vol" min="0" max="100" step="5" value="75">
+      </label>
+    </div>
+  </section>
+
+  <main>
+    <!-- LEARN -->
+    <section class="panel active" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" tabindex="0">
+      <div class="card welcome" id="welcome" hidden>
+        <h2>New to Morse? Start with the course.</h2>
+        <p class="lede">It begins with two characters, teaches by sound, and adds one more each time you're ready. Ten minutes a day is plenty. You can always wander off to the chart, the words list or the key and come back.</p>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="welcomeStart">Start the course</button>
+          <button class="btn quiet" id="welcomeExplore">Explore on my own</button>
+        </div>
+        <p class="hint">Sound comes from this page: turn your volume up, and use the pitch and volume sliders above to make the tone comfortable.</p>
+      </div>
+      <div class="card">
+        <h2>Learn two characters, then add one</h2>
+        <p class="lede">This is the Koch method. Characters play at full speed from the start so you learn their rhythm, not a chart of dots. Each lesson adds one character; later stages add punctuation and the prosigns operators use.</p>
+        <div class="row" style="margin-top:14px">
+          <div class="lesson">
+            <button id="lessonDown" aria-label="Previous lesson">−</button>
+            <select id="lessonPick" aria-label="Choose a lesson"></select>
+            <button id="lessonUp" aria-label="Next lesson">+</button>
+          </div>
+          <span class="stage" id="stage"></span>
+        </div>
+        <div class="lesson-set" id="lessonSet" style="margin-top:10px"></div>
+        <div class="nudge" id="nudge"><span id="nudgeText"></span><button id="nudgeGo">Move up</button></div>
+        <div class="course-row" id="courseRow">
+          <span class="lead" id="courseLead">Guided course</span>
+          <span class="note" id="courseNote">Starts at lesson 1, drills you in Listen, and moves you up each time you're ready. Nothing to manage.</span>
+          <button class="btn small" id="courseStart">Start from lesson 1</button>
+          <button class="btn quiet small" id="courseHere">Start from here</button>
+          <button class="btn quiet small" id="courseStop" hidden>Stop the course</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="playSet">Play the current set</button>
+          <button class="btn quiet" id="playAll">Play everything</button>
+        </div>
+
+        <div class="try" id="try" hidden>
+          <div class="try-head">
+            <span style="color:var(--muted)">Now you send</span>
+            <span class="big" id="tryChar">K</span>
+            <span class="m" id="tryCode">-.-</span>
+            <button class="btn quiet small" id="tryHear">Hear it again</button>
+          </div>
+          <div class="try-body">
+            <div class="keypad small" id="keypadLearn" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
+            <div>
+              <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
+              <div class="pills ypills" id="tryPills"></div>
+              <div class="try-result" id="tryResult" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+            <input id="chartSearch" placeholder="Search a character, code like -.-, rhythm like dah di dah, or a name" aria-label="Search the chart">
+            <kbd>/</kbd>
+          </label>
+          <select id="chartStatus" aria-label="Filter by status">
+            <option value="all">Everything</option>
+            <option value="unlocked">In my lessons</option>
+            <option value="weak">Needs work</option>
+            <option value="untried">Not yet tried</option>
+            <option value="locked">Not yet taught</option>
+          </select>
+        </div>
+        <div class="chips" id="chartKinds" style="margin-top:10px" role="group" aria-label="Filter by kind">
+          <button class="chip" aria-pressed="true" data-kind="all">All</button>
+          <button class="chip" aria-pressed="false" data-kind="letter">Letters</button>
+          <button class="chip" aria-pressed="false" data-kind="number">Numbers</button>
+          <button class="chip" aria-pressed="false" data-kind="punct">Punctuation</button>
+          <button class="chip" aria-pressed="false" data-kind="prosign">Prosigns</button>
+          <span class="count" id="chartCount" style="align-self:center;margin-left:6px"></span>
+        </div>
+        <div class="chart" id="chart" aria-label="Morse chart"></div>
+        <div class="empty-state" id="chartEmpty" hidden>Nothing matches. Try a single character, a code like <span style="font-family:var(--mono)">...-</span>, or a word like <em>comma</em>.</div>
+        <p class="hint">Dimmed characters come in later lessons. The green bar is how often you've heard that character correctly in the last ten tries. Prosigns are sent as one run with no gap between the letters.</p>
+      </div>
+    </section>
+
+    <!-- LISTEN -->
+    <section class="panel" id="panel-listen" role="tabpanel" aria-labelledby="tab-listen" tabindex="0">
+      <div class="card">
+        <h2>Hear it, type it</h2>
+        <p class="lede">A character from your lesson set plays. Type what you heard. It moves on by itself when you're right; when you're wrong it shows the answer and plays it again. Turn on the guided course in Learn and it will also move you up a lesson when you're ready.</p>
+        <div class="lesson-line" id="lessonLine">
+          <button class="tiny" id="lessonDown2" aria-label="Previous lesson">−</button>
+          <span><b>Lesson <span id="lessonN2">1</span></b> of 58</span>
+          <button class="tiny" id="lessonUp2" aria-label="Next lesson">+</button>
+          <span class="set" id="lessonSet2"></span>
+        </div>
+        <div class="progress" id="progress">
+          <div class="top"><b id="progTitle">Guided course</b><button id="progStop">Stop the course</button></div>
+          <div class="meter" id="progMeter" role="progressbar" aria-labelledby="progTitle" aria-describedby="progSub" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progBar"></i></div>
+          <div class="sub" id="progSub"></div>
+        </div>
+        <div class="source" id="source"><span id="sourceText"></span><button id="sourceClear">Back to lesson characters</button></div>
+        <div class="row" style="margin:14px 0 18px">
+          <div class="seg" role="group" aria-label="Drill type" id="drillSeg">
+            <button aria-pressed="true" data-drill="1">One character</button>
+            <button aria-pressed="false" data-drill="3">Groups of three</button>
+            <button aria-pressed="false" data-drill="5">Groups of five</button>
+          </div>
+          <label class="check" id="weakOnlyWrap"><input type="checkbox" id="weakOnly"><span>Focus on ones I miss</span></label>
+          <button class="btn" id="drillStart">Start</button>
+          <button class="btn quiet" id="drillReplay" disabled>Replay <kbd>Enter</kbd></button>
+        </div>
+        <div class="drill">
+          <div>
+            <input class="answer" id="answer" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer" placeholder="" disabled>
+            <div class="verdict" id="verdict" aria-live="polite"></div>
+            <button class="btn quiet small" id="undoBtn" hidden>Undo <kbd>Backspace</kbd></button>
+          </div>
+          <div class="stats">
+            <div><b id="stAcc">–</b>accuracy</div>
+            <div><b id="stStreak">0</b>streak</div>
+            <div><b id="stCount">0</b>answered</div>
+          </div>
+        </div>
+        <div class="weak" id="weak"></div>
+      </div>
+    </section>
+
+    <!-- KEY -->
+    <section class="panel" id="panel-key" role="tabpanel" aria-labelledby="tab-key" tabindex="0">
+      <div class="card">
+        <h2>Send it yourself</h2>
+        <p class="lede">Hold the pad, or the space bar, to send a tone. A short press is a dit, a long one a dah. Pause briefly to end a character, longer to end a word. The decoder reads your timing against the character speed above.</p>
+        <div class="keyer" style="margin-top:16px">
+          <div>
+            <div class="keypad" id="keypad" tabindex="0" role="button" aria-label="Morse key: hold to send">hold to send</div>
+            <div class="timing">
+              <span>dit</span>
+              <div class="ruler"><i id="ruler"></i><b></b></div>
+              <span>dah</span>
+            </div>
+            <div class="tape" id="tape"></div>
+          </div>
+          <div>
+            <div class="target" id="targetBox">
+              <span style="color:var(--muted)">Send</span>
+              <span class="t" id="targetChar">K</span>
+              <span class="m" id="targetMorse">-.-</span>
+              <span class="result" id="targetResult"></span>
+            </div>
+            <div class="decoded" id="decoded"><span class="cursor"></span></div>
+            <div class="row" style="margin-top:14px">
+              <button class="btn quiet" id="keyNext">New target</button>
+              <button class="btn quiet" id="keyClear">Clear</button>
+              <label class="check"><input type="checkbox" id="adaptive"><span>Match my speed</span></label>
+              <span class="count" id="adaptiveWpm"></span>
+            </div>
+            <p class="hint">Free sending works too: ignore the target and the decoder will still read whatever you key.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORDS -->
+    <section class="panel" id="panel-words" role="tabpanel" aria-labelledby="tab-words" tabindex="0">
+      <div class="card">
+        <h2>Words and phrases to listen to</h2>
+        <p class="lede">The most common English words, the abbreviations and prosigns heard on the air, everyday phrases and a sample radio contact. Click anything to hear it, play a whole list, or send the list to Listen and drill it.</p>
+        <div class="toolbar">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+            <input id="wordSearch" placeholder="Search a word, phrase or meaning" aria-label="Search words and phrases">
+            <kbd>/</kbd>
+          </label>
+          <label class="check"><input type="checkbox" id="hearable"><span>Only what I can hear now</span></label>
+          <select id="wordLen" aria-label="Filter by length">
+            <option value="all">Any length</option>
+            <option value="short">Up to 3 characters</option>
+            <option value="medium">4 to 6 characters</option>
+            <option value="long">7 or more</option>
+          </select>
+        </div>
+        <div class="chips" id="wordCats" style="margin-top:10px" role="group" aria-label="Filter by category"></div>
+        <div class="wactions">
+          <button class="btn" id="wordsPlayAll">Play this list</button>
+          <button class="btn quiet" id="wordsStop">Stop</button>
+          <button class="btn quiet" id="wordsDrill">Drill this list in Listen</button>
+          <button class="btn quiet" id="wordsSendAll">Practice sending this list</button>
+          <label class="check"><input type="checkbox" id="wordsShuffle"><span>Shuffle</span></label>
+          <span class="count" id="wordCount"></span>
+        </div>
+        <div id="sendSlotWords">
+        <div class="try" id="send" hidden>
+          <div class="try-head">
+            <span style="color:var(--muted)" id="sendLead">Now you send</span>
+            <span class="m" id="sendCode"></span>
+            <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn quiet small" id="sendHear">Hear it</button>
+              <button class="btn quiet small" id="sendNext">Next</button>
+              <button class="btn quiet small" id="sendClose">Close</button>
+            </span>
+          </div>
+          <div class="try-body">
+            <div class="keypad small" id="keypadWords" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
+            <div>
+              <div class="send-text" id="sendText"></div>
+              <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
+              <div class="tape" id="sendTape"></div>
+              <div class="try-result" id="sendResult" aria-live="polite"></div>
+              <div class="send-meta"><span id="sendSlips"></span><span id="sendTime"></span><span id="sendQueue"></span></div>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="wlist" id="wlist"></div>
+        <div class="empty-state" id="wordEmpty" hidden>Nothing matches these filters.</div>
+      </div>
+    </section>
+
+    <!-- TRANSLATE -->
+    <section class="panel" id="panel-translate" role="tabpanel" aria-labelledby="tab-translate" tabindex="0">
+      <div class="card">
+        <h2>Translate and listen</h2>
+        <p class="lede">Type words to get Morse, or paste Morse (dots, dashes, spaces, and a slash between words) to get words back. Write a prosign in angle brackets, like &lt;SK&gt;. Play it to hear the whole message with the lamp following along, or practice sending it yourself.</p>
+        <div class="xlate" style="margin-top:14px">
+          <div>
+            <div class="field-label" id="inLabel">Text or Morse</div>
+            <textarea id="xin" aria-labelledby="inLabel" placeholder="SOS">HELLO WORLD</textarea>
+          </div>
+          <div>
+            <div class="field-label" id="outLabel">Result</div>
+            <div class="out" id="xout" aria-labelledby="outLabel" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="xplay">Play message</button>
+          <button class="btn quiet" id="xstop">Stop</button>
+          <button class="btn quiet" id="xsend">Practice sending this</button>
+        </div>
+        <div id="sendSlotTranslate"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="flash-veil" aria-hidden="true"></div>
+<div class="help" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="card wide">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="settingsTitle" style="margin:0">Settings</h2>
+      <button class="btn quiet small" id="settingsClose">Close</button>
+    </div>
+    <section class="setting">
+      <h3>Appearance</h3>
+      <div class="seg" role="group" aria-label="Theme" id="themeSeg">
+        <button aria-pressed="false" data-theme="system">Match the system</button>
+        <button aria-pressed="false" data-theme="light">Light</button>
+        <button aria-pressed="false" data-theme="dark">Dark</button>
+      </div>
+    </section>
+    <section class="setting">
+      <h3>Feedback</h3>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="optFlash"><span>Flash the edge of the screen with the lamp</span></label>
+        <label class="check" id="optHapticsWrap"><input type="checkbox" id="optHaptics"><span>Vibrate when a key goes down</span></label>
+      </div>
+      <p class="hint">The flash is a stronger visual signal if you can't rely on hearing the tone. Vibration works on phones that support it.</p>
+    </section>
+    <section class="setting">
+      <h3>Your progress</h3>
+      <p class="lede" id="dataSummary"></p>
+      <div class="row">
+        <button class="btn quiet small" id="exportBtn">Export</button>
+        <button class="btn quiet small" id="importBtn">Import</button>
+        <button class="btn quiet small" id="resetBtn">Reset progress</button>
+      </div>
+      <div id="exportBox" hidden style="margin-top:12px">
+        <div class="field-label">Copy this text and keep it somewhere safe, or save it as a file.</div>
+        <textarea id="exportText" readonly style="min-height:90px;font-family:var(--mono);font-size:.75rem"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn small" id="copyExport">Copy</button><button class="btn quiet small" id="saveExport">Save as file</button><span class="count" id="exportNote"></span></div>
+      </div>
+      <div id="importBox" hidden style="margin-top:12px">
+        <div class="field-label">Paste an export here, or choose the file you saved.</div>
+        <textarea id="importText" style="min-height:90px;font-family:var(--mono);font-size:.75rem" placeholder="{ ... }"></textarea>
+        <div class="row" style="margin-top:8px"><input type="file" id="importFile" accept="application/json,.json" aria-label="Choose an export file"><button class="btn small" id="doImport">Import</button><span class="count" id="importNote"></span></div>
+      </div>
+    </section>
+      <section class="setting" id="extCard">
+        <h3>Plug in a paddle or a straight key</h3>
+        <p class="lede">A key with a 3.5 mm plug can key this page through a USB audio adapter: key, 3.5 mm cable, the adapter's microphone or line input, computer. With a paddle the page becomes the electronic keyer: it forms the dits and dahs at the character speed above and plays the sidetone. With a straight key your own hold lengths are read, just like the space bar. A trainer that sends a tone works too. Keying from the key counts everywhere: the Key tab, the try-it strip in Learn, and sending practice in Words and Translate.</p>
+        <div class="row" style="margin-top:14px">
+          <select id="extKind" aria-label="Kind of key">
+            <option value="paddle">Double paddle</option>
+            <option value="straight">Straight key or single lever</option>
+          </select>
+          <button class="btn" id="extConnect">Connect the adapter</button>
+          <select id="extDevice" aria-label="Audio input" hidden></select>
+          <button class="btn quiet" id="extCal" hidden>Calibrate again</button>
+          <button class="btn quiet" id="extDisconnect" hidden>Disconnect</button>
+        </div>
+        <p class="hint" id="extStatus"></p>
+        <div id="extPanel" hidden>
+          <div class="meters">
+            <div class="meter-row"><span>Left</span><div class="bar"><i id="lvL"></i><b class="open" id="mkL0"></b><b class="dit" id="mkL1"></b><b class="dah" id="mkL2"></b></div><span class="db" id="dbL"></span></div>
+            <div class="meter-row"><span>Right</span><div class="bar"><i id="lvR"></i><b class="open" id="mkR0"></b><b class="dit" id="mkR1"></b><b class="dah" id="mkR2"></b></div><span class="db" id="dbR"></span></div>
+          </div>
+          <div class="cal" id="calBox" hidden>
+            <span class="step" id="calStep"></span>
+            <span class="count" id="calCount"></span>
+            <span class="note" id="calNote" style="color:var(--muted);font-size:15px"></span>
+            <button class="btn quiet small" id="calCancel" style="margin-left:auto">Cancel</button>
+          </div>
+          <div class="ext-mode" id="extMode" hidden></div>
+          <div class="row" style="margin-top:12px">
+            <span class="paddle-state"><span id="stDit">dit</span><span id="stDah">dah</span></span>
+            <label class="check"><input type="checkbox" id="extSwap"><span>Swap the paddles</span></label>
+            <label class="check"><input type="checkbox" id="extTone" checked><span>Sidetone from the page</span></label>
+          </div>
+        </div>
+        <details id="timingBox">
+          <summary>Timing settings</summary>
+          <p class="hint" style="margin-top:8px">How the page forms elements from a paddle, and how it reads hold lengths from a straight key or the space bar. Everything is a multiple of one dit.</p>
+          <div class="tgrid">
+            <label><span>Keyer speed <output id="kpWpmOut"></output></span><input type="range" id="kpWpm" min="5" max="40" step="1"><label class="check"><input type="checkbox" id="kpFollow"><span>Follow the character speed slider</span></label></label>
+            <label><span>Dah length <output id="kpDahOut"></output></span><input type="range" id="kpDah" min="2" max="4.5" step="0.1"></label>
+            <label><span>Gap between elements <output id="kpGapOut"></output></span><input type="range" id="kpGap" min="0.6" max="2" step="0.1"></label>
+            <label><span>Dit or dah split, straight key <output id="kpThrOut"></output></span><input type="range" id="kpThr" min="1.2" max="3" step="0.1"></label>
+            <label><span>Gap that ends a letter <output id="kpLetterOut"></output></span><input type="range" id="kpLetter" min="1.5" max="5" step="0.1"></label>
+            <label><span>Gap that ends a word <output id="kpWordOut"></output></span><input type="range" id="kpWord" min="4" max="12" step="0.5"></label>
+            <label><span>Contact debounce <output id="kpDebOut"></output></span><input type="range" id="kpDeb" min="5" max="60" step="5"></label>
+            <label><span>Iambic mode</span><select id="kpMode"><option value="B">B: remembers a tap during an element</option><option value="A">A: only what is held</option></select></label>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn quiet small" id="kpReset">Back to defaults</button><span class="hint" style="margin:0">The split is ignored while "Match my speed" is on.</span></div>
+        </details>
+        <details>
+          <summary>If nothing moves on the meters</summary>
+          <ul>
+            <li>Pick the USB adapter in the device list, not the built-in microphone.</li>
+            <li>The cable must go into the adapter's microphone or line input, not its headphone output.</li>
+            <li>A headset-style adapter with one combined jack reads the paddle through its microphone contact. On those, the two paddles usually land on one channel, and calibration will say whether it can tell them apart. A stereo line-in adapter gives one channel per paddle.</li>
+            <li>In the browser's site settings, allow the microphone for this page. Inside an embedded view the microphone may not be available at all: open the page in its own tab.</li>
+            <li>Run calibration again after changing anything.</li>
+          </ul>
+        </details>
+        </section>
+  </div>
+</div>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="helpTitle" style="margin:0">Keyboard shortcuts</h2>
+      <button class="btn quiet small" id="helpClose">Close</button>
+    </div>
+    <table>
+      <tr><th colspan="2">Anywhere</th></tr>
+      <tr><td><kbd>1</kbd> to <kbd>5</kbd></td><td>Learn, Listen, Key, Words, Translate</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous or next lesson</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Stop the sound and leave any text field</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Search, in Learn and Words</td></tr>
+      <tr><td><kbd>?</kbd></td><td>This list</td></tr>
+      <tr><td><kbd>,</kbd></td><td>Settings: theme, paddle or straight key</td></tr>
+      <tr><th colspan="2">Learn</th></tr>
+      <tr><td><kbd>P</kbd></td><td>Play the current set</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Hear the character you're trying again</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Hold to send the selected character</td></tr>
+      <tr><th colspan="2">Listen</th></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Replay, or submit a word answer</td></tr>
+      <tr><td><kbd>Esc</kbd> then <kbd>S</kbd></td><td>Start or skip</td></tr>
+      <tr><td><kbd>Backspace</kbd></td><td>Undo the answer just graded, and hear it again</td></tr>
+      <tr><th colspan="2">Words, while sending</th></tr>
+      <tr><td><kbd>Space</kbd></td><td>Hold to send the next character</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Hear the word</td></tr>
+      <tr><td><kbd>N</kbd></td><td>Next word in the list</td></tr>
+      <tr><th colspan="2">Key</th></tr>
+      <tr><td><kbd>Space</kbd></td><td>Hold to send</td></tr>
+      <tr><td><kbd>N</kbd></td><td>New target</td></tr>
+    </table>
+    <p class="hint">Letters and digits type into a text field when one is focused. Press <kbd>Esc</kbd> first to use them as shortcuts.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ======================================================================
+  // Data
+  // ======================================================================
+  const MORSE = {
+    A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....', I:'..', J:'.---',
+    K:'-.-', L:'.-..', M:'--', N:'-.', O:'---', P:'.--.', Q:'--.-', R:'.-.', S:'...', T:'-',
+    U:'..-', V:'...-', W:'.--', X:'-..-', Y:'-.--', Z:'--..',
+    '0':'-----', '1':'.----', '2':'..---', '3':'...--', '4':'....-', '5':'.....', '6':'-....', '7':'--...', '8':'---..', '9':'----.',
+    '.':'.-.-.-', ',':'--..--', '?':'..--..', '/':'-..-.', '=':'-...-', '+':'.-.-.', '-':'-....-',
+    "'":'.----.', '"':'.-..-.', ':':'---...', ';':'-.-.-.', '(':'-.--.', ')':'-.--.-', '@':'.--.-.', '!':'-.-.--'
+  };
+  const PROSIGNS = {
+    '<SOS>': { code: '...---...', name: 'distress call' },
+    '<AR>':  { code: '.-.-.',     name: 'end of message' },
+    '<SK>':  { code: '...-.-',    name: 'end of contact' },
+    '<BT>':  { code: '-...-',     name: 'break, new paragraph' },
+    '<KN>':  { code: '-.--.',     name: 'go ahead, named station only' },
+    '<AS>':  { code: '.-...',     name: 'wait, stand by' },
+    '<CT>':  { code: '-.-.-',     name: 'attention, message starts' },
+    '<HH>':  { code: '........',  name: 'error, I will resend' }
+  };
+  const NAMES = {
+    '.':'period, full stop', ',':'comma', '?':'question mark', '/':'slash, fraction bar', '=':'equals, double dash', '+':'plus, cross',
+    '-':'hyphen, minus', "'":'apostrophe', '"':'quotation mark', ':':'colon', ';':'semicolon', '(':'open parenthesis',
+    ')':'close parenthesis', '@':'at sign', '!':'exclamation mark'
+  };
+  const codeFor = tok => MORSE[tok] || (PROSIGNS[tok] && PROSIGNS[tok].code) || '';
+  const isProsign = tok => tok in PROSIGNS;
+  const kindOf = tok => isProsign(tok) ? 'prosign' : /[A-Z]/.test(tok) ? 'letter' : /[0-9]/.test(tok) ? 'number' : 'punct';
+  const label = tok => isProsign(tok) ? tok.slice(1, -1) : tok;
+
+  // Reverse lookup prefers punctuation; prosign aliases listed separately.
+  const REVERSE = {};
+  Object.entries(MORSE).forEach(([k, v]) => { REVERSE[v] = k; });
+  Object.entries(PROSIGNS).forEach(([k, v]) => { if (!REVERSE[v.code]) REVERSE[v.code] = k; });
+  const ALIASES = {};
+  Object.entries(PROSIGNS).forEach(([k, v]) => { if (REVERSE[v.code] !== k) ALIASES[REVERSE[v.code]] = k; });
+
+  // Lesson order: LCWO Koch order, then more punctuation, then prosigns.
+  const KOCH = [
+    ...'KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X'.split(''),
+    ...'+-\'":;()@!'.split(''),
+    '<SOS>', '<AR>', '<SK>', '<BT>', '<KN>', '<AS>', '<CT>', '<HH>'
+  ];
+  const MAX_LESSON = KOCH.length - 1;
+  const STAGES = [
+    { from: 0, name: 'Letters, numbers and the three everyday marks' },
+    { from: 41, name: 'More punctuation' },
+    { from: 51, name: 'Prosigns: the signals operators use to run a contact' }
+  ];
+  const stageOf = i => STAGES.filter(s => i >= s.from).pop();
+
+  const spoken = m => m.split('').map((s, i, a) => s === '.' ? (i === a.length - 1 ? 'dit' : 'di') : 'dah').join(' ');
+
+  // Words index ---------------------------------------------------------
+  const CATS = {
+    common: 'Common words', ham: 'Ham abbreviations', prosign: 'Prosigns', phrase: 'Phrases', qso: 'A sample contact', numbers: 'Numbers and time'
+  };
+  const COMMON = 'THE OF AND TO IN IS YOU THAT IT HE WAS FOR ON ARE AS WITH HIS THEY I AT BE THIS HAVE FROM OR ONE HAD BY WORD BUT NOT WHAT ALL WERE WE WHEN YOUR CAN SAID THERE USE AN EACH WHICH SHE DO HOW THEIR IF WILL UP OTHER ABOUT OUT MANY THEN THEM THESE SO SOME HER WOULD MAKE LIKE HIM INTO TIME HAS LOOK TWO MORE WRITE GO SEE NUMBER NO WAY COULD PEOPLE MY THAN FIRST WATER BEEN CALL WHO OIL ITS NOW FIND LONG DOWN DAY DID GET COME MADE MAY PART OVER NEW SOUND TAKE ONLY LITTLE WORK KNOW PLACE YEAR LIVE ME BACK GIVE MOST VERY AFTER THING OUR JUST NAME GOOD SENTENCE MAN THINK SAY GREAT WHERE HELP THROUGH MUCH BEFORE LINE RIGHT TOO MEAN OLD ANY SAME TELL BOY FOLLOW CAME WANT SHOW ALSO AROUND FORM THREE SMALL SET PUT END DOES ANOTHER WELL LARGE MUST BIG EVEN SUCH BECAUSE TURN HERE WHY ASK WENT MEN READ NEED LAND DIFFERENT HOME US MOVE TRY KIND HAND PICTURE AGAIN CHANGE OFF PLAY SPELL AIR AWAY ANIMAL HOUSE POINT PAGE LETTER MOTHER ANSWER FOUND STUDY STILL LEARN SHOULD WORLD HIGH'.split(' ');
+  const HAM = [
+    ['CQ', 'Calling any station'], ['DE', 'From (this is)'], ['K', 'Go ahead, anyone'], ['R', 'Received, roger'], ['73', 'Best regards'], ['88', 'Love and kisses'],
+    ['TU', 'Thank you'], ['TNX', 'Thanks'], ['ES', 'And'], ['HR', 'Here'], ['UR', 'Your, you are'], ['PSE', 'Please'], ['OM', 'Old man (any fellow operator)'], ['YL', 'Young lady'],
+    ['XYL', 'Wife'], ['WX', 'Weather'], ['RIG', 'Radio equipment'], ['ANT', 'Antenna'], ['PWR', 'Power'], ['RST', 'Signal report: readability, strength, tone'], ['5NN', '599, a perfect report'],
+    ['HW', 'How do you copy?'], ['CPY', 'Copy'], ['FB', 'Fine business, excellent'], ['GM', 'Good morning'], ['GA', 'Good afternoon'], ['GE', 'Good evening'], ['GN', 'Good night'],
+    ['NR', 'Number'], ['SIG', 'Signal'], ['AGN', 'Again'], ['BK', 'Break, back to you'], ['BTU', 'Back to you'], ['CUL', 'See you later'], ['CUAGN', 'See you again'],
+    ['DX', 'Long distance'], ['HI', 'Laughter'], ['NIL', 'Nothing, I have nothing for you'], ['SRI', 'Sorry'], ['VY', 'Very'], ['WKD', 'Worked'], ['CL', 'Closing station'],
+    ['QTH', 'My location is...'], ['QSL', 'I confirm receipt'], ['QRZ', 'Who is calling me?'], ['QRM', 'Interference from other stations'], ['QRN', 'Static, natural noise'],
+    ['QRS', 'Send more slowly'], ['QRQ', 'Send faster'], ['QSB', 'Your signal is fading'], ['QSY', 'Change frequency'], ['QRT', 'Stop sending'], ['QRP', 'Low power'],
+    ['QRL', 'Is this frequency in use?'], ['QSO', 'A contact, a conversation'], ['QRX', 'Wait, I will call you back'], ['QRV', 'I am ready']
+  ];
+  const PHRASES = [
+    ['HELLO', 'A greeting'], ['GOOD MORNING', ''], ['GOOD NIGHT', ''], ['HOW ARE YOU', ''], ['I AM FINE', ''], ['THANK YOU', ''], ['YES', ''], ['NO', ''],
+    ['PLEASE', ''], ['HELP', ''], ['WHAT IS YOUR NAME', ''], ['MY NAME IS', ''], ['WHERE ARE YOU', ''], ['I AM HERE', ''], ['SEE YOU LATER', ''], ['ALL IS WELL', ''],
+    ['I LOVE YOU', ''], ['HAPPY BIRTHDAY', ''], ['WHAT TIME IS IT', ''], ['COME HERE', ''], ['GO AWAY', ''], ['WELL DONE', ''], ['THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG', 'Every letter once']
+  ];
+  const QSO = [
+    ['CQ CQ CQ DE W1AW W1AW K', 'Anyone listening, this is W1AW, go ahead'],
+    ['W1AW DE K6XYZ K6XYZ <KN>', 'W1AW, this is K6XYZ calling you, only you reply'],
+    ['K6XYZ DE W1AW GM TNX FER CALL', 'Good morning, thanks for the call'],
+    ['UR RST 599 599', 'Your signal report is 599'],
+    ['QTH IS NEWINGTON CT', 'My location is Newington, Connecticut'],
+    ['NAME IS SAM SAM', 'Operator names are sent twice'],
+    ['HW CPY? <BT> K6XYZ DE W1AW K', 'How do you copy? Back to you'],
+    ['R R FB SAM UR 579 579', 'Roger, fine business, your report is 579'],
+    ['RIG IS 100W ES ANT IS DIPOLE', 'Station description'],
+    ['WX HR SUNNY ES WARM', 'Weather here is sunny and warm'],
+    ['TNX FER QSO 73 ES CUL', 'Thanks for the contact, best regards, see you later'],
+    ['W1AW DE K6XYZ 73 <SK>', 'Signing off, end of contact'],
+    ['<SOS> <SOS> <SOS>', 'The distress call, sent as one run']
+  ];
+  const NUMBERS = [
+    ['1234567890', 'All ten digits'], ['0 5', 'The two easiest digits to confuse with letters'], ['73', 'Best regards'], ['88', 'Love and kisses'], ['599', 'A perfect signal report'],
+    ['0800', 'Eight in the morning'], ['1230', 'Half past twelve'], ['2200', 'Ten at night'], ['911', 'Emergency number'], ['3.14', 'Pi, with a period'],
+    ['14.250', 'A frequency in megahertz'], ['7030', 'A popular slow-code frequency, in kilohertz'], ['21 22 23', 'Counting'], ['100 200 300', 'Hundreds']
+  ];
+  const WORDS = [
+    ...COMMON.map(t => ({ t, cat: 'common', m: '' })),
+    ...HAM.map(([t, m]) => ({ t, cat: 'ham', m })),
+    ...Object.entries(PROSIGNS).map(([t, v]) => ({ t, cat: 'prosign', m: v.name })),
+    ...PHRASES.map(([t, m]) => ({ t, cat: 'phrase', m })),
+    ...QSO.map(([t, m]) => ({ t, cat: 'qso', m })),
+    ...NUMBERS.map(([t, m]) => ({ t, cat: 'numbers', m }))
+  ];
+
+  // Tokenize text into characters, '<PROSIGN>' tokens and single spaces.
+  function tokens(text) {
+    const out = [];
+    const s = text.toUpperCase().replace(/\s+/g, ' ').trim();
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '<') { const j = s.indexOf('>', i); if (j > i) { out.push(s.slice(i, j + 1)); i = j; continue; } }
+      out.push(c);
+    }
+    return out;
+  }
+  const display = toks => toks.map(label).join('');
+
+  // ======================================================================
+  // Persistence
+  // ======================================================================
+  const store = {
+    load() { try { return JSON.parse(localStorage.getItem('morse-by-ear') || '{}'); } catch { return {}; } },
+    save(s) { try { localStorage.setItem('morse-by-ear', JSON.stringify(s)); } catch {} }
+  };
+  const state = Object.assign({ lesson: 1, wpm: 18, fwpm: 10, pitch: 620, volume: 75, history: {}, answered: 0, correct: 0, course: false, recent: [] }, store.load());
+  state.lesson = Math.min(Math.max(1, state.lesson), MAX_LESSON);
+  const persist = () => store.save(state);
+
+  // ======================================================================
+  // Audio
+  // ======================================================================
+  let ctx = null, gainNode = null, osc = null;
+  const level = () => 0.5 * Math.pow(state.volume / 100, 1.5);
+  function audio() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = state.pitch;
+      gainNode = ctx.createGain();
+      gainNode.gain.value = 0;
+      osc.connect(gainNode).connect(ctx.destination);
+      osc.start();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const RAMP = 0.005;
+  function toneOn(t) { const g = gainNode.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(level(), t + RAMP); }
+  function toneOff(t) { const g = gainNode.gain; g.setValueAtTime(level(), t); g.linearRampToValueAtTime(0, t + RAMP); }
+
+  function units() {
+    const u = 1.2 / state.wpm;
+    const f = Math.min(state.fwpm, state.wpm);
+    const ta = (60 / f - 31 * u) / 19;
+    return { u, gapChar: 3 * ta, gapWord: 7 * ta };
+  }
+
+  let playing = null;
+  function stop() {
+    if (playing) { playing.timers.forEach(clearTimeout); playing = null; }
+    if (gainNode) { const t = ctx.currentTime; gainNode.gain.cancelScheduledValues(t); gainNode.gain.setValueAtTime(gainNode.gain.value, t); gainNode.gain.linearRampToValueAtTime(0, t + RAMP); }
+    lamp.classList.remove('on');
+    document.querySelectorAll('.playing').forEach(x => x.classList.remove('playing'));
+  }
+
+  // Play a string. Hooks: onChar(tok, index), onSymbol(symIndex, on), onEnd().
+  function play(text, hooks = {}) {
+    stop();
+    const ac = audio();
+    const { u, gapChar, gapWord } = units();
+    const t0 = ac.currentTime + 0.08;
+    const timers = [];
+    const at = (dt, fn) => timers.push(setTimeout(fn, Math.max(0, (t0 + dt - ac.currentTime) * 1000)));
+    let t = 0;
+    tokens(text).forEach((tok, ci) => {
+      if (tok === ' ') { t += gapWord - gapChar; return; }
+      const code = codeFor(tok);
+      if (!code) return;
+      at(t, () => hooks.onChar && hooks.onChar(tok, ci));
+      code.split('').forEach((s, si) => {
+        const d = s === '.' ? u : 3 * u;
+        toneOn(t0 + t); toneOff(t0 + t + d);
+        at(t, () => { lamp.classList.add('on'); hooks.onSymbol && hooks.onSymbol(si, true); });
+        at(t + d, () => { lamp.classList.remove('on'); hooks.onSymbol && hooks.onSymbol(si, false); });
+        t += d + u;
+      });
+      t += gapChar - u;
+    });
+    at(t, () => { playing = null; hooks.onEnd && hooks.onEnd(); });
+    playing = { timers };
+    return t;
+  }
+
+  // ======================================================================
+  // Readout (lamp panel)
+  // ======================================================================
+  const lamp = document.getElementById('lamp');
+  const roChar = document.getElementById('roChar');
+  const roPills = document.getElementById('roPills');
+  const roSpoken = document.getElementById('roSpoken');
+
+  function showChar(tok, hide = false) {
+    const code = codeFor(tok);
+    roChar.textContent = hide ? '?' : label(tok);
+    roChar.className = 'char' + (hide ? ' empty' : '') + (isProsign(tok) ? ' small' : '');
+    roPills.innerHTML = code.split('').map(s => `<span class="pill ${s === '.' ? 'dit' : 'dah'}"></span>`).join('');
+    roSpoken.textContent = hide ? '' : spoken(code) + (isProsign(tok) ? '   ' + PROSIGNS[tok].name : NAMES[tok] ? '   ' + NAMES[tok] : '');
+  }
+  function showText(text) {
+    roChar.textContent = text; roChar.className = 'char small'; roPills.innerHTML = ''; roSpoken.textContent = '';
+  }
+  function readoutHooks(hide = false) {
+    return {
+      onChar: tok => showChar(tok, hide),
+      onSymbol: (i, on) => { const p = roPills.children[i]; if (!p) return; p.classList.toggle('lit', on); if (!on) p.classList.add('done'); }
+    };
+  }
+  function playChar(tok, hide = false) { showChar(tok, hide); play(tok, readoutHooks(hide)); }
+
+  const wpmIn = document.getElementById('wpm'), fwpmIn = document.getElementById('fwpm');
+  const wpmOut = document.getElementById('wpmOut'), fwpmOut = document.getElementById('fwpmOut');
+  const pitchIn = document.getElementById('pitch'), volIn = document.getElementById('vol');
+  const pitchOut = document.getElementById('pitchOut'), volOut = document.getElementById('volOut');
+  function syncSound() { pitchIn.value = state.pitch; volIn.value = state.volume; pitchOut.value = state.pitch; volOut.value = state.volume; if (osc) osc.frequency.setTargetAtTime(state.pitch, ctx.currentTime, 0.01); }
+  let previewTimer = null;
+  const previewTone = () => { audio(); const t = ctx.currentTime; toneOn(t); toneOff(t + 0.12); clearTimeout(previewTimer); lamp.classList.add('on'); previewTimer = setTimeout(() => lamp.classList.remove('on'), 120); };
+  pitchIn.addEventListener('input', () => { state.pitch = +pitchIn.value; syncSound(); persist(); });
+  pitchIn.addEventListener('change', previewTone);
+  volIn.addEventListener('input', () => { state.volume = +volIn.value; syncSound(); persist(); });
+  volIn.addEventListener('change', previewTone);
+  syncSound();
+  function syncSpeed() {
+    wpmIn.value = state.wpm; fwpmIn.value = state.fwpm; fwpmIn.max = state.wpm;
+    wpmOut.value = state.wpm; fwpmOut.value = Math.min(state.fwpm, state.wpm);
+  }
+  wpmIn.addEventListener('input', () => { state.wpm = +wpmIn.value; if (state.fwpm > state.wpm) state.fwpm = state.wpm; syncSpeed(); persist(); });
+  fwpmIn.addEventListener('input', () => { state.fwpm = +fwpmIn.value; syncSpeed(); persist(); });
+  syncSpeed();
+
+  // ======================================================================
+  // Tabs
+  // ======================================================================
+  const TABS = ['learn', 'listen', 'key', 'words', 'translate'];
+  const tabs = [...document.querySelectorAll('nav [role=tab]')];
+  function openTab(name) {
+    tabs.forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    stop();
+    if (name === 'listen') answer.focus();
+    if (name === 'key') keypad.focus();
+    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  }
+  tabs.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+  document.querySelector('nav[role=tablist]').addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    let j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length; else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = tabs.length - 1;
+    if (j === null) return;
+    e.preventDefault(); openTab(tabs[j].dataset.tab); tabs[j].focus();
+  });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h)) openTab(h); });
+  const activeTab = () => TABS.find(t => document.getElementById('panel-' + t).classList.contains('active'));
+
+  // Keyboard shortcuts. Letters and digits are left alone while a text field has focus.
+  const help = document.getElementById('help'), settings = document.getElementById('settings');
+  let overlayReturn = null;
+  const focusables = el => [...el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+  const toggleOverlay = (el, on) => {
+    const show = on === undefined ? !el.classList.contains('show') : on;
+    const wasOpen = overlayOpen();
+    [help, settings].forEach(o => o.classList.toggle('show', o === el && show));
+    document.body.style.overflow = show ? 'hidden' : '';
+    if (show) { if (!wasOpen) overlayReturn = document.activeElement; const f = focusables(el); (f[0] || el).focus(); el.querySelector('.card').scrollTop = 0; }
+    else if (overlayReturn && overlayReturn.focus) { overlayReturn.focus(); overlayReturn = null; }
+  };
+  [help, settings].forEach(o => o.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = focusables(o); if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }));
+  const toggleHelp = on => toggleOverlay(help, on);
+  const toggleSettings = on => toggleOverlay(settings, on);
+  const overlayOpen = () => help.classList.contains('show') || settings.classList.contains('show');
+  document.getElementById('helpBtn').addEventListener('click', () => toggleHelp());
+  document.getElementById('helpClose').addEventListener('click', () => toggleHelp(false));
+  document.getElementById('settingsBtn').addEventListener('click', () => toggleSettings());
+  document.getElementById('settingsClose').addEventListener('click', () => toggleSettings(false));
+  [help, settings].forEach(o => o.addEventListener('click', e => { if (e.target === o) toggleOverlay(o, false); }));
+
+  // Progress: summary, export, import, reset
+  const dataSummary = document.getElementById('dataSummary'), exportBox = document.getElementById('exportBox'), importBox = document.getElementById('importBox');
+  const exportText = document.getElementById('exportText'), importText = document.getElementById('importText'), exportNote = document.getElementById('exportNote'), importNote = document.getElementById('importNote');
+  const resetBtn = document.getElementById('resetBtn');
+  function renderDataSummary() {
+    const chars = Object.keys(state.history).length;
+    dataSummary.textContent = `Lesson ${state.lesson} of ${MAX_LESSON}. ${state.answered} answer${state.answered === 1 ? '' : 's'} in Listen, ${chars} character${chars === 1 ? '' : 's'} heard so far. Everything is kept in this browser only; export it to move it or keep a copy.`;
+  }
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    exportBox.hidden = false; importBox.hidden = true;
+    exportText.value = JSON.stringify(Object.assign({ app: 'morse-by-ear', exported: new Date().toISOString() }, state), null, 1);
+    exportNote.textContent = '';
+  });
+  document.getElementById('copyExport').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(exportText.value); exportNote.textContent = 'Copied.'; }
+    catch { exportText.select(); exportNote.textContent = 'Select the text and copy it by hand.'; }
+  });
+  // Saving a file: through the artifact viewer's downloads capability when hosted there, a plain download otherwise.
+  let hostedDownloads = null;
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { hostedDownloads = d; }).catch(() => {});
+  document.getElementById('saveExport').addEventListener('click', async () => {
+    const filename = `morse-by-ear-${new Date().toISOString().slice(0, 10)}.json`;
+    if (hostedDownloads) {
+      try { await hostedDownloads.save({ filename, data: exportText.value }); exportNote.textContent = 'Saved.'; }
+      catch { exportNote.textContent = 'The save was declined. Use Copy instead.'; }
+      return;
+    }
+    if (window.claude) { exportNote.textContent = 'Saving a file is not available in this view. Use Copy instead.'; return; }
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([exportText.value], { type: 'application/json' }));
+      a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      exportNote.textContent = 'Saved to your downloads.';
+    } catch { exportNote.textContent = 'Saving a file is blocked here. Use Copy instead.'; }
+  });
+  document.getElementById('importBtn').addEventListener('click', () => { importBox.hidden = false; exportBox.hidden = true; importNote.textContent = ''; importText.focus(); });
+  document.getElementById('importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    f.text().then(t => { importText.value = t; importNote.textContent = `Loaded ${f.name}. Press Import.`; });
+  });
+  document.getElementById('doImport').addEventListener('click', () => {
+    let data;
+    try { data = JSON.parse(importText.value); } catch { importNote.textContent = 'That is not a valid export: it does not parse.'; return; }
+    if (!data || typeof data !== 'object' || typeof data.history !== 'object' || typeof data.lesson !== 'number') { importNote.textContent = 'That is not an export from this page.'; return; }
+    const keep = ['lesson', 'wpm', 'fwpm', 'pitch', 'volume', 'history', 'answered', 'correct', 'course', 'recent', 'kp', 'theme', 'ext', 'extKind', 'seen'];
+    const next = {}; keep.forEach(k => { if (k in data) next[k] = data[k]; });
+    store.save(next);
+    importNote.textContent = 'Imported. Reloading.';
+    setTimeout(() => location.reload(), 400);
+  });
+  let resetArmed = null;
+  resetBtn.addEventListener('click', () => {
+    if (!resetArmed) { resetBtn.textContent = 'Really reset? This cannot be undone'; resetBtn.style.color = 'var(--bad)'; resetArmed = setTimeout(() => { resetArmed = null; resetBtn.textContent = 'Reset progress'; resetBtn.style.color = ''; }, 5000); return; }
+    clearTimeout(resetArmed);
+    const keepTheme = state.theme, keepKp = state.kp, keepExt = state.ext, keepKind = state.extKind, keepSound = { pitch: state.pitch, volume: state.volume };
+    store.save({ theme: keepTheme, kp: keepKp, ext: keepExt, extKind: keepKind, ...keepSound, seen: true });
+    location.reload();
+  });
+  document.getElementById('settingsBtn').addEventListener('click', renderDataSummary);
+
+  // Feedback options: screen flash mirrors the lamp; haptics on key down.
+  const optFlash = document.getElementById('optFlash'), optHaptics = document.getElementById('optHaptics');
+  optFlash.checked = state.flash === true; optHaptics.checked = state.haptics !== false;
+  if (!navigator.vibrate) document.getElementById('optHapticsWrap').hidden = true;
+  optFlash.addEventListener('change', () => { state.flash = optFlash.checked; persist(); if (!state.flash) document.documentElement.classList.remove('flash-on'); });
+  optHaptics.addEventListener('change', () => { state.haptics = optHaptics.checked; persist(); });
+  new MutationObserver(() => { document.documentElement.classList.toggle('flash-on', state.flash === true && lamp.classList.contains('on')); }).observe(lamp, { attributes: true, attributeFilter: ['class'] });
+
+  // Theme
+  const themeSeg = document.getElementById('themeSeg'), darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme() {
+    const t = state.theme || 'system';
+    const dark = t === 'dark' || (t === 'system' && darkQuery.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
+  }
+  themeSeg.addEventListener('click', e => { const b = e.target.closest('[data-theme]'); if (!b) return; state.theme = b.dataset.theme; persist(); applyTheme(); });
+  darkQuery.addEventListener('change', applyTheme);
+  applyTheme();
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = document.activeElement;
+    const typing = el && ((el.tagName === 'INPUT' && !['checkbox', 'range'].includes(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+    if (e.key === 'Escape') { stop(); if (typing) el.blur(); if (overlayOpen()) toggleOverlay(help, false); return; }
+    if (typing) return;
+    const t = activeTab(), k = e.key.toLowerCase();
+    if (e.key === '?') { e.preventDefault(); toggleHelp(); return; }
+    if (e.key === ',') { e.preventDefault(); toggleSettings(); return; }
+    if (overlayOpen()) return;
+    if (e.key === '/') { const field = t === 'learn' ? chartSearch : t === 'words' ? wordSearch : null; if (field) { e.preventDefault(); field.focus(); field.select(); } return; }
+    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); openTab(TABS[+e.key - 1]); return; }
+    if (e.key === '[') { e.preventDefault(); setLesson(state.lesson - 1); return; }
+    if (e.key === ']') { e.preventDefault(); setLesson(state.lesson + 1, { intro: true }); return; }
+    if (t === 'learn' && k === 'p') { e.preventDefault(); playSequence(activeSet()); return; }
+    if (t === 'learn' && k === 'h' && tryTarget) { e.preventDefault(); showChar(tryTarget); play(tryTarget, readoutHooks()); return; }
+    if (t === 'listen' && k === 's') { e.preventDefault(); nextQuestion(); return; }
+    if (t === 'key' && k === 'n') { e.preventDefault(); setTarget(); return; }
+    if (sendItem && t === sendTab && k === 'h') { e.preventDefault(); hearSend(); return; }
+    if (sendItem && t === sendTab && k === 'n') { e.preventDefault(); nextSend(); return; }
+  });
+
+  // ======================================================================
+  // Lessons and chart
+  // ======================================================================
+  const lessonPick = document.getElementById('lessonPick'), lessonSet = document.getElementById('lessonSet'), stageEl = document.getElementById('stage');
+  const chart = document.getElementById('chart'), chartEmpty = document.getElementById('chartEmpty'), chartCount = document.getElementById('chartCount');
+  const chartSearch = document.getElementById('chartSearch'), chartStatus = document.getElementById('chartStatus');
+  const nudge = document.getElementById('nudge'), nudgeText = document.getElementById('nudgeText');
+  const activeSet = () => KOCH.slice(0, state.lesson + 1);
+  const unlocked = tok => KOCH.indexOf(tok) <= state.lesson && KOCH.indexOf(tok) >= 0;
+
+  function mastery(tok) {
+    const h = state.history[tok] || [];
+    if (!h.length) return null;
+    return h.reduce((a, b) => a + b, 0) / h.length;
+  }
+  const tries = tok => (state.history[tok] || []).length;
+
+  lessonPick.innerHTML = KOCH.slice(1).map((tok, i) => `<option value="${i + 1}">Lesson ${i + 1}${i === 0 ? ': K and M' : ': adds ' + label(tok)}</option>`).join('');
+  lessonPick.addEventListener('change', () => setLesson(+lessonPick.value));
+  function setLesson(n, opts = {}) {
+    const next = Math.min(MAX_LESSON, Math.max(1, n));
+    if (next === state.lesson && !opts.force) return;
+    state.lesson = next; state.recent = []; persist();
+    renderLesson(); renderStats(); renderWords();
+    if (opts.intro) introduce(KOCH[state.lesson], opts.then);
+    else if (opts.then) opts.then();
+  }
+  document.getElementById('lessonDown').addEventListener('click', () => setLesson(state.lesson - 1));
+  document.getElementById('lessonUp').addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
+  document.getElementById('nudgeGo').addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
+  document.getElementById('lessonDown2').addEventListener('click', () => setLesson(state.lesson - 1));
+  document.getElementById('lessonUp2').addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
+
+  // Introduce a character: show it, play it three times, open the try strip in Learn.
+  let introducing = false;
+  function introduce(tok, then) {
+    introducing = true;
+    if (activeTab() === 'learn') setTryTarget(tok, glyphs.find(g => g.dataset.tok === tok));
+    showChar(tok);
+    roSpoken.textContent = `New: ${label(tok)}  ${spoken(codeFor(tok))}`;
+    play(`${tok} ${tok} ${tok}`, {
+      onChar: () => { showChar(tok); roSpoken.textContent = `New: ${label(tok)}  ${spoken(codeFor(tok))}`; },
+      onSymbol: readoutHooks().onSymbol,
+      onEnd: () => { introducing = false; then && then(); }
+    });
+  }
+
+  // ---------- guided course ----------
+  const courseRow = document.getElementById('courseRow'), courseLead = document.getElementById('courseLead'), courseNote = document.getElementById('courseNote');
+  const courseStart = document.getElementById('courseStart'), courseHere = document.getElementById('courseHere'), courseStop = document.getElementById('courseStop');
+  const progress = document.getElementById('progress'), progBar = document.getElementById('progBar'), progSub = document.getElementById('progSub'), progTitle = document.getElementById('progTitle');
+  const WINDOW = 20, NEED_ACC = 0.9, NEED_NEW = 5;
+  const welcome = document.getElementById('welcome');
+  function renderWelcome() { welcome.hidden = state.seen === true; }
+  document.getElementById('welcomeStart').addEventListener('click', () => { state.seen = true; persist(); renderWelcome(); startCourse(true); });
+  document.getElementById('welcomeExplore').addEventListener('click', () => { state.seen = true; persist(); renderWelcome(); });
+  renderWelcome();
+  function startCourse(fromOne) {
+    state.seen = true; renderWelcome();
+    state.course = true; state.recent = [];
+    if (fromOne) state.lesson = 1;
+    persist(); renderCourse(); renderLesson(); renderStats(); renderWords();
+    setWordSource(null);
+    openTab('listen');
+    introduce(KOCH[state.lesson], () => nextQuestion());
+  }
+  function stopCourse() { state.course = false; persist(); renderCourse(); }
+  courseStart.addEventListener('click', () => startCourse(true));
+  courseHere.addEventListener('click', () => startCourse(false));
+  courseStop.addEventListener('click', stopCourse);
+  document.getElementById('progStop').addEventListener('click', stopCourse);
+  function courseProgress() {
+    const r = state.recent, acc = r.length ? r.filter(Boolean).length / r.length : 0;
+    const newTok = KOCH[state.lesson];
+    const seen = Math.min(NEED_NEW, tries(newTok));
+    const part = Math.min(1, r.length / WINDOW) * 0.6 + (seen / NEED_NEW) * 0.4;
+    const ready = r.length >= WINDOW && acc >= NEED_ACC && tries(newTok) >= NEED_NEW && (mastery(newTok) || 0) >= 0.8;
+    return { acc, seen, newTok, part: ready ? 1 : Math.min(part, 0.97), ready };
+  }
+  function renderCourse() {
+    const on = state.course;
+    courseRow.classList.toggle('on', on);
+    courseStart.hidden = on; courseHere.hidden = on || state.lesson === 1; courseStop.hidden = !on;
+    courseLead.textContent = on ? 'Guided course is on' : 'Guided course';
+    courseNote.textContent = on ? `You're on lesson ${state.lesson}. Keep answering in Listen and it moves you up when you're ready.` : 'Starts at lesson 1, drills you in Listen, and moves you up each time you\u2019re ready. Nothing to manage.';
+    progress.classList.toggle('show', on);
+    if (on) {
+      const pr = courseProgress();
+      progTitle.textContent = `Guided course: lesson ${state.lesson} of ${MAX_LESSON}, ${state.lesson === 1 ? 'K and M' : 'new character ' + label(pr.newTok)}`;
+      progBar.style.width = Math.round(pr.part * 100) + '%';
+      document.getElementById('progMeter').setAttribute('aria-valuenow', String(Math.round(pr.part * 100)));
+      progSub.textContent = pr.ready && state.lesson === MAX_LESSON ? 'That is the whole course. Keep drilling, or stop the course here.'
+        : `${state.recent.length} of ${WINDOW} recent answers at ${state.recent.length ? Math.round(pr.acc * 100) : 0}% (needs ${NEED_ACC * 100}%), ${label(pr.newTok)} heard ${pr.seen} of ${NEED_NEW} times.`;
+    }
+  }
+  // Called after each graded answer; returns true if it took over the next step.
+  function courseAfterAnswer() {
+    if (!state.course || wordSource) return false;
+    renderCourse();
+    const pr = courseProgress();
+    if (!pr.ready || state.lesson >= MAX_LESSON) return false;
+    clearTimeout(nextTimer);
+    const nextTok = KOCH[state.lesson + 1];
+    verdict.className = 'verdict ok';
+    verdict.innerHTML = `Lesson ${state.lesson + 1}. Meet <strong>${esc(label(nextTok))}</strong> <span class="m">${codeFor(nextTok)}</span>`;
+    answer.disabled = true;
+    nextTimer = setTimeout(() => setLesson(state.lesson + 1, { intro: true, then: () => nextQuestion() }), 900);
+    return true;
+  }
+
+  function readyToAdvance() {
+    const set = activeSet();
+    return state.lesson < MAX_LESSON && set.every(tok => tries(tok) >= 5 && mastery(tok) >= 0.9);
+  }
+
+  function renderLesson() {
+    lessonPick.value = state.lesson;
+    const set = activeSet();
+    const st = stageOf(state.lesson);
+    stageEl.textContent = st.name;
+    lessonSet.innerHTML = set.map((tok, i) => i === set.length - 1 && set.length > 2 ? `<b>${esc(label(tok))}</b>` : esc(label(tok))).join(' ');
+    document.getElementById('lessonDown').disabled = state.lesson <= 1;
+    document.getElementById('lessonUp').disabled = state.lesson >= MAX_LESSON;
+    document.getElementById('lessonN2').textContent = state.lesson;
+    document.getElementById('lessonSet2').innerHTML = lessonSet.innerHTML;
+    document.getElementById('lessonDown2').disabled = state.lesson <= 1;
+    document.getElementById('lessonUp2').disabled = state.lesson >= MAX_LESSON;
+    renderCourse();
+    const ready = readyToAdvance() && !state.course;
+    nudge.classList.toggle('show', ready);
+    if (ready) nudgeText.textContent = `You're hearing every character in this set at 90% or better. Lesson ${state.lesson + 1} adds ${label(KOCH[state.lesson + 1])}.`;
+    renderChart();
+  }
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  chart.innerHTML = KOCH.map(tok => {
+    const code = codeFor(tok), pro = isProsign(tok);
+    const name = pro ? PROSIGNS[tok].name : NAMES[tok] || '';
+    return `<button class="glyph" data-tok="${esc(tok)}" aria-label="${esc(label(tok))}, ${spoken(code)}${name ? ', ' + esc(name) : ''}">
+      <span class="g${pro ? ' pro' : ''}">${esc(label(tok))}</span>
+      <span class="m">${code}</span>
+      <span class="nm">${esc(name)}${ALIASES[tok] ? (name ? ' · ' : '') + 'also ' + esc(label(ALIASES[tok])) : ''}</span>
+      <span class="bar"><i></i></span>
+    </button>`;
+  }).join('');
+  const glyphs = [...chart.querySelectorAll('.glyph')];
+
+  chart.addEventListener('click', e => {
+    const g = e.target.closest('.glyph'); if (!g) return;
+    const tok = g.dataset.tok;
+    showChar(tok);
+    play(tok, { ...readoutHooks(), onEnd: () => g.classList.remove('playing') });
+    g.classList.add('playing');
+    setTryTarget(tok, g);
+  });
+
+  let chartKind = 'all';
+  document.getElementById('chartKinds').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    document.querySelectorAll('#chartKinds .chip').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true'); chartKind = b.dataset.kind; renderChart();
+  });
+  chartSearch.addEventListener('input', renderChart);
+  chartStatus.addEventListener('change', renderChart);
+
+  const normCode = s => s.replace(/[·•・]/g, '.').replace(/[–—_]/g, '-');
+  function matchesQuery(tok, q) {
+    if (!q) return true;
+    const code = codeFor(tok);
+    let nq = normCode(q).trim().toLowerCase();
+    if (/^((di|dit|dah|da)[\s-]*)+$/.test(nq)) nq = nq.replace(/dah|da/g, '-').replace(/dit|di/g, '.').replace(/[\s-]+(?=[.])|\s+/g, m => m.includes('-') ? '-' : '');
+    if (/^[.\-]+$/.test(nq)) return code.startsWith(nq);
+    const hay = [label(tok).toLowerCase(), spoken(code), (isProsign(tok) ? PROSIGNS[tok].name : NAMES[tok] || '').toLowerCase(), kindOf(tok)].join(' ');
+    const ql = q.toLowerCase().trim();
+    if (ql.length === 1) return label(tok).toLowerCase() === ql;
+    return hay.includes(ql) || spoken(code).replace(/\s/g, '').includes(ql.replace(/[\s-]/g, ''));
+  }
+  function renderChart() {
+    const q = chartSearch.value.trim(), status = chartStatus.value;
+    let shown = 0;
+    glyphs.forEach(g => {
+      const tok = g.dataset.tok, idx = KOCH.indexOf(tok);
+      const m = mastery(tok);
+      g.classList.toggle('locked', idx > state.lesson);
+      g.querySelector('.new')?.remove();
+      if (idx === state.lesson && state.lesson > 1) g.insertAdjacentHTML('beforeend', '<span class="new" title="New this lesson"></span>');
+      g.querySelector('.bar i').style.width = m === null ? '0' : (m * 100) + '%';
+      const kindOk = chartKind === 'all' || kindOf(tok) === chartKind;
+      const statusOk = status === 'all' || (status === 'unlocked' && idx <= state.lesson) || (status === 'locked' && idx > state.lesson)
+        || (status === 'weak' && m !== null && m < 0.8) || (status === 'untried' && m === null && idx <= state.lesson);
+      const show = kindOk && statusOk && matchesQuery(tok, q);
+      g.hidden = !show; if (show) shown++;
+    });
+    chartEmpty.hidden = shown > 0;
+    chartCount.textContent = shown === KOCH.length ? `${shown} characters` : `${shown} of ${KOCH.length}`;
+  }
+
+  function playSequence(list) {
+    const hooks = readoutHooks();
+    play(list.join(' '), {
+      ...hooks,
+      onChar: tok => {
+        hooks.onChar(tok);
+        glyphs.forEach(x => x.classList.remove('playing'));
+        chart.querySelector(`[data-tok="${CSS.escape(tok)}"]`)?.classList.add('playing');
+      },
+      onEnd: () => glyphs.forEach(x => x.classList.remove('playing'))
+    });
+  }
+  document.getElementById('playSet').addEventListener('click', () => playSequence(activeSet()));
+  document.getElementById('playAll').addEventListener('click', () => playSequence(glyphs.filter(g => !g.hidden).map(g => g.dataset.tok)));
+
+  // ======================================================================
+  // Listen drill
+  // ======================================================================
+  const answer = document.getElementById('answer'), verdict = document.getElementById('verdict');
+  const stAcc = document.getElementById('stAcc'), stStreak = document.getElementById('stStreak'), stCount = document.getElementById('stCount');
+  const weak = document.getElementById('weak'), weakOnly = document.getElementById('weakOnly');
+  const drillReplay = document.getElementById('drillReplay'), drillStart = document.getElementById('drillStart');
+  const sourceBox = document.getElementById('source'), sourceText = document.getElementById('sourceText');
+  let drillLen = 1, current = '', streak = 0, awaiting = false, nextTimer = null, lastGrade = null;
+  const undoBtn = document.getElementById('undoBtn');
+  let wordSource = null; // { label, items: [text, ...] } when drilling a Words list
+
+  document.querySelectorAll('[data-drill]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-drill]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    drillLen = +b.dataset.drill;
+    if (awaiting || current) nextQuestion();
+  }));
+  weakOnly.addEventListener('change', () => { if (awaiting) nextQuestion(); });
+
+  function setWordSource(src) {
+    wordSource = src;
+    sourceBox.classList.toggle('show', !!src);
+    document.getElementById('drillSeg').style.display = src ? 'none' : '';
+    document.getElementById('weakOnlyWrap').style.display = src ? 'none' : '';
+    answer.classList.toggle('words', !!src);
+    answer.placeholder = src ? 'Type what you heard, then press Enter' : '';
+    if (src) sourceText.textContent = `Drilling ${src.label}: ${src.items.length} item${src.items.length === 1 ? '' : 's'}. Type the whole thing and press Enter.`;
+    clearTimeout(nextTimer); current = ''; awaiting = false; stop();
+    answer.value = ''; answer.className = 'answer' + (src ? ' words' : ''); answer.disabled = true;
+    verdict.textContent = ''; verdict.className = 'verdict';
+    drillStart.textContent = 'Start'; drillReplay.disabled = true;
+  }
+  document.getElementById('sourceClear').addEventListener('click', () => setWordSource(null));
+
+  function pickChar() {
+    let set = activeSet();
+    if (weakOnly.checked) { const w = set.filter(tok => mastery(tok) === null || mastery(tok) < 0.8); if (w.length) set = w; }
+    const weights = set.map(tok => { const m = mastery(tok); return m === null ? 3 : 1 + (1 - m) * 4; });
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < set.length; i++) { r -= weights[i]; if (r <= 0) return set[i]; }
+    return set[set.length - 1];
+  }
+  let lastWord = '';
+  function pickWord() {
+    const items = wordSource.items;
+    if (items.length === 1) return items[0];
+    let w; do { w = items[Math.floor(Math.random() * items.length)]; } while (w === lastWord);
+    lastWord = w; return w;
+  }
+  function undoGrade() {
+    if (!lastGrade) return;
+    clearTimeout(nextTimer); stop();
+    const g = lastGrade; lastGrade = null; undoBtn.hidden = true;
+    g.toks.forEach(tok => { const h = state.history[tok]; if (h && h.length) h.pop(); if (h && !h.length) delete state.history[tok]; });
+    state.recent = state.recent.slice(0, Math.max(0, state.recent.length - g.toks.length));
+    state.answered = Math.max(0, state.answered - 1); if (g.ok) state.correct = Math.max(0, state.correct - 1);
+    streak = g.prevStreak; persist();
+    current = g.text;
+    answer.value = ''; answer.className = 'answer' + (wordSource ? ' words' : ''); answer.disabled = false; answer.focus();
+    verdict.textContent = 'Undone. Listen again.'; verdict.className = 'verdict';
+    awaiting = true; renderStats(); renderLesson();
+    playHidden();
+  }
+  undoBtn.addEventListener('click', undoGrade);
+  function nextQuestion() {
+    if (introducing) return;
+    clearTimeout(nextTimer); undoBtn.hidden = true; lastGrade = null;
+    current = wordSource ? pickWord() : Array.from({ length: drillLen }, pickChar).join('');
+    answer.value = ''; answer.className = 'answer' + (wordSource ? ' words' : ''); answer.disabled = false; answer.focus();
+    verdict.textContent = ''; verdict.className = 'verdict';
+    drillReplay.disabled = false; drillStart.textContent = 'Skip';
+    awaiting = true;
+    playHidden();
+  }
+  function playHidden() {
+    const toks = tokens(current).filter(t => t !== ' ');
+    if (toks.length === 1) playChar(toks[0], true);
+    else { showText('?'); roChar.classList.add('empty'); play(current, { onChar: tok => showChar(tok, true), onSymbol: readoutHooks(true).onSymbol }); }
+  }
+  function record(tok, ok) {
+    const h = state.history[tok] = (state.history[tok] || []).slice(-9);
+    h.push(ok ? 1 : 0);
+  }
+  const normAnswer = s => display(tokens(s)).replace(/\s+/g, ' ').trim();
+  function grade() {
+    if (!awaiting) return;
+    const given = normAnswer(answer.value);
+    if (!given) return;
+    const want = normAnswer(current);
+    const curToks = tokens(current).filter(t => t !== ' ');
+    if (!wordSource && curToks.length > 1 && given.length < want.length) return; // keep typing
+    awaiting = false;
+    const ok = given === want;
+    if (!wordSource) {
+      const givenToks = tokens(given).filter(t => t !== ' ');
+      curToks.forEach((tok, i) => { const hit = label(givenToks[i] || '') === label(tok); record(tok, hit); state.recent = state.recent.slice(-(WINDOW - 1)).concat(hit ? 1 : 0); });
+    }
+    lastGrade = { toks: wordSource ? [] : curToks.slice(), ok, prevStreak: streak, text: current };
+    undoBtn.hidden = false;
+    state.answered++; if (ok) state.correct++; persist();
+    streak = ok ? streak + 1 : 0;
+    answer.classList.add(ok ? 'ok' : 'bad');
+    verdict.className = 'verdict ' + (ok ? 'ok' : 'bad');
+    const codes = curToks.map(t => codeFor(t)).join('&nbsp;&nbsp;');
+    if (ok) {
+      verdict.textContent = 'Right.';
+      if (curToks.length === 1) showChar(curToks[0]); else showText(want);
+      nextTimer = setTimeout(nextQuestion, 650);
+    } else {
+      verdict.innerHTML = `It was <strong>${esc(want)}</strong> <span class="m">${codes}</span>`;
+      if (curToks.length === 1) { showChar(curToks[0]); play(current, readoutHooks()); }
+      else { showText(want); play(current, { onChar: tok => showChar(tok), onSymbol: readoutHooks().onSymbol, onEnd: () => showText(want) }); }
+      nextTimer = setTimeout(nextQuestion, Math.min(6000, 1800 + want.length * 250));
+    }
+    renderStats(); renderLesson();
+    courseAfterAnswer();
+  }
+  function renderStats() {
+    stAcc.textContent = state.answered ? Math.round(100 * state.correct / state.answered) + '%' : '–';
+    stStreak.textContent = streak; stCount.textContent = state.answered;
+    const weakest = activeSet().map(tok => [tok, mastery(tok)]).filter(([, m]) => m !== null && m < 0.8).sort((a, b) => a[1] - b[1]).slice(0, 6);
+    weak.innerHTML = weakest.length ? 'Needs work: ' + weakest.map(([tok]) => `<span class="m">${esc(label(tok))} ${codeFor(tok)}</span>`).join(' &nbsp; ')
+      : (state.answered ? 'Nothing in this set is giving you trouble.' + (readyToAdvance() ? ' Move up a lesson.' : '') : '');
+  }
+  answer.addEventListener('input', () => {
+    if (wordSource) return;
+    const n = tokens(current).filter(t => t !== ' ').length;
+    if (n === 1 || normAnswer(answer.value).length >= n) grade();
+  });
+  answer.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !awaiting && lastGrade) { e.preventDefault(); undoGrade(); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!awaiting) return;
+    if (wordSource && normAnswer(answer.value)) grade(); else playHidden();
+  });
+  drillStart.addEventListener('click', nextQuestion);
+  drillReplay.addEventListener('click', () => { if (awaiting) playHidden(); answer.focus(); });
+
+  // ======================================================================
+  // Keyer
+  // ======================================================================
+  const keypad = document.getElementById('keypad'), tape = document.getElementById('tape'), decoded = document.getElementById('decoded');
+  const keypadLearn = document.getElementById('keypadLearn');
+  const keypadWords = document.getElementById('keypadWords');
+  const pads = [keypad, keypadLearn, keypadWords];
+  const rulers = [...document.querySelectorAll('.ruler i')];
+  const setRuler = w => rulers.forEach(r => { r.style.width = w; });
+  const targetChar = document.getElementById('targetChar'), targetMorse = document.getElementById('targetMorse'), targetResult = document.getElementById('targetResult');
+  let keyDownAt = 0, keyDownPerf = 0, keyIsDown = false, symbols = '', text = '', gapTimer = null, wordTimer = null, rulerRaf = 0, target = 'K';
+
+  function setTarget() {
+    const set = activeSet();
+    let t; do { t = set[Math.floor(Math.random() * set.length)]; } while (t === target && set.length > 1);
+    target = t; targetChar.textContent = label(target); targetMorse.textContent = codeFor(target); targetResult.textContent = ''; targetResult.className = 'result';
+  }
+  function renderDecoded() { decoded.innerHTML = esc(text) + '<span class="cursor"></span>'; decoded.scrollTop = decoded.scrollHeight; }
+
+  const sidetoneOn = () => !ext.stream || extTone.checked;
+  function keyDown(ts) {
+    if (keyIsDown) return;
+    keyIsDown = true; keyDownAt = ts ?? performance.now(); keyDownPerf = performance.now();
+    clearTimeout(gapTimer); clearTimeout(wordTimer);
+    stop(); audio(); if (sidetoneOn()) toneOn(ctx.currentTime); lamp.classList.add('on'); pads.forEach(p => p.classList.add('down'));
+    if (state.haptics !== false && navigator.vibrate && ts === undefined) { try { navigator.vibrate(8); } catch {} }
+    if (activeTab() === 'learn' && tryDone) { symbols = ''; tryDone = false; renderTryPills(); tryResult.textContent = ''; tryResult.className = 'try-result'; }
+    if (sendItem && activeTab() === sendTab) { if (sendDone) restartSend(); if (!sendStarted) sendStarted = performance.now(); }
+    const u = units().u * 1000;
+    const tick = () => { if (!keyIsDown) return; setRuler(Math.min(100, (performance.now() - keyDownPerf) / (3 * u) * 100) + '%'); rulerRaf = requestAnimationFrame(tick); };
+    tick();
+  }
+  function keyUp(ts) {
+    if (!keyIsDown) return;
+    keyIsDown = false; cancelAnimationFrame(rulerRaf);
+    toneOff(ctx.currentTime); lamp.classList.remove('on'); pads.forEach(p => p.classList.remove('down'));
+    const held = (ts ?? performance.now()) - keyDownAt;
+    const { thr, u } = timing(held);
+    symbols += keyer.el ? keyer.el : (held < thr ? '.' : '-');
+    setRuler('0');
+    if (activeTab() === 'learn' && tryTarget) { renderTryPills(); gapTimer = setTimeout(learnEndChar, kp.letter * u); return; }
+    if (sendItem && activeTab() === sendTab) { sendTape.textContent = symbols; gapTimer = setTimeout(wordsEndChar, kp.letter * u); return; }
+    tape.textContent = symbols;
+    gapTimer = setTimeout(endChar, kp.letter * u);
+  }
+  // Keying parameters: all multiples of a dit, persisted.
+  const KP_DEF = { follow: true, wpm: 18, dah: 3, gap: 1, thr: 2, letter: 2.5, word: 7, deb: 20, mode: 'B' };
+  const kp = state.kp = Object.assign({}, KP_DEF, state.kp || {});
+  const kpEls = Object.fromEntries(['Wpm', 'Dah', 'Gap', 'Thr', 'Letter', 'Word', 'Deb'].map(k => [k.toLowerCase(), document.getElementById('kp' + k)]));
+  const kpFollow = document.getElementById('kpFollow'), kpMode = document.getElementById('kpMode');
+  function renderKp() {
+    for (const [k, el] of Object.entries(kpEls)) { el.value = kp[k]; }
+    kpFollow.checked = kp.follow; kpEls.wpm.disabled = kp.follow; kpMode.value = kp.mode;
+    document.getElementById('kpWpmOut').textContent = kp.follow ? `${state.wpm} wpm (slider)` : `${kp.wpm} wpm`;
+    document.getElementById('kpDahOut').textContent = `${kp.dah.toFixed(1)} dits`;
+    document.getElementById('kpGapOut').textContent = `${kp.gap.toFixed(1)} dits`;
+    document.getElementById('kpThrOut').textContent = `${kp.thr.toFixed(1)} dits`;
+    document.getElementById('kpLetterOut').textContent = `${kp.letter.toFixed(1)} dits`;
+    document.getElementById('kpWordOut').textContent = `${kp.word.toFixed(1)} dits`;
+    document.getElementById('kpDebOut').textContent = `${kp.deb} ms`;
+  }
+  for (const [k, el] of Object.entries(kpEls)) el.addEventListener('input', () => { kp[k] = +el.value; persist(); renderKp(); });
+  kpFollow.addEventListener('change', () => { kp.follow = kpFollow.checked; persist(); renderKp(); });
+  kpMode.addEventListener('change', () => { kp.mode = kpMode.value; persist(); });
+  document.getElementById('kpReset').addEventListener('click', () => { Object.assign(kp, KP_DEF); persist(); renderKp(); });
+  wpmIn.addEventListener('input', renderKp);
+  renderKp();
+  const keyerDit = () => (kp.follow ? units().u : 1.2 / kp.wpm) * 1000;
+
+  // Dit/dah threshold and gap unit: from the settings, or from the sender's own recent elements.
+  const adaptive = document.getElementById('adaptive'), adaptiveWpm = document.getElementById('adaptiveWpm');
+  let durs = [], lastHeldAt = 0, lastU = 0;
+  function timing(held) {
+    const r = timing0(held); lastU = r.u; return r;
+  }
+  function timing0(held) {
+    const u0 = units().u * 1000;
+    const now = performance.now();
+    if (now - lastHeldAt > 5000) durs = [];
+    lastHeldAt = now;
+    durs = durs.concat(held).slice(-16);
+    if (!adaptive.checked || durs.length < 2) { adaptiveWpm.textContent = ''; return { thr: kp.thr * u0, u: u0 }; }
+    const mn = Math.min(...durs), mx = Math.max(...durs);
+    if (mx < 2.2 * mn) { adaptiveWpm.textContent = ''; return { thr: kp.thr * u0, u: u0 }; }
+    const thr = Math.sqrt(mn * mx);
+    const dits = durs.filter(x => x < thr);
+    const u = dits.reduce((a, b) => a + b, 0) / dits.length;
+    adaptiveWpm.textContent = `about ${Math.round(1200 / u)} wpm`;
+    return { thr, u };
+  }
+  adaptive.addEventListener('change', () => { durs = []; adaptiveWpm.textContent = ''; });
+
+  // Learn tab: try the selected character yourself.
+  const tryBox = document.getElementById('try'), tryChar = document.getElementById('tryChar'), tryCode = document.getElementById('tryCode');
+  const tryPills = document.getElementById('tryPills'), tryResult = document.getElementById('tryResult');
+  let tryTarget = null, tryDone = false;
+  function setTryTarget(tok, g) {
+    tryTarget = tok; tryDone = false; symbols = '';
+    glyphs.forEach(x => x.classList.toggle('selected', x === g));
+    tryBox.hidden = false;
+    tryChar.textContent = label(tok); tryCode.textContent = codeFor(tok);
+    tryResult.textContent = ''; tryResult.className = 'try-result';
+    renderTryPills();
+    keypadLearn.focus({ preventScroll: true });
+  }
+  function renderTryPills() {
+    const want = tryTarget ? codeFor(tryTarget) : '';
+    const n = Math.max(want.length, symbols.length);
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const s = symbols[i];
+      if (s === undefined) { html += `<span class="pill ghost ${want[i] === '.' ? 'dit' : 'dah'}"></span>`; continue; }
+      html += `<span class="pill ${s === '.' ? 'dit' : 'dah'} ${s === want[i] ? 'good' : 'off'}"></span>`;
+    }
+    tryPills.innerHTML = html;
+  }
+  const el = s => s === '.' ? 'a dit' : 'a dah';
+  function learnEndChar() {
+    if (!symbols || !tryTarget) return;
+    tryDone = true;
+    const want = codeFor(tryTarget), sent = symbols;
+    const tok = REVERSE[sent];
+    const sentName = tok ? label(tok) + (ALIASES[tok] ? ' ' + ALIASES[tok] : '') : null;
+    if (sent === want) {
+      tryResult.className = 'try-result ok';
+      tryResult.innerHTML = `That's ${esc(label(tryTarget))}. <small>Send it again, or pick another character.</small>`;
+      showChar(tryTarget); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done'));
+      return;
+    }
+    let hint;
+    const i = [...sent].findIndex((c, k) => c !== want[k]);
+    if (i === -1 && sent.length < want.length) hint = `You stopped after ${sent.length}: ${label(tryTarget)} has ${want.length} elements.`;
+    else if (i === -1) hint = `That was ${sent.length - want.length === 1 ? 'one element' : (sent.length - want.length) + ' elements'} too many.`;
+    else hint = `Element ${i + 1} came out as ${el(sent[i])}; it should be ${el(want[i])}.`;
+    tryResult.className = 'try-result bad';
+    tryResult.innerHTML = `You sent <span class="m">${sent}</span>${sentName ? `, which is ${esc(sentName)}` : ', which isn\u2019t a character'}. <small>${esc(hint)} Hold longer for a dah, tap for a dit.</small>`;
+    if (tok) { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
+  }
+  document.getElementById('tryHear').addEventListener('click', () => { if (tryTarget) { showChar(tryTarget); play(tryTarget, readoutHooks()); } keypadLearn.focus({ preventScroll: true }); });
+
+  function endChar() {
+    if (!symbols) return;
+    const tok = REVERSE[symbols] || '\uFFFD';
+    const shown = tok === '\uFFFD' ? tok : label(tok) + (ALIASES[tok] ? ' ' + ALIASES[tok] : '');
+    text += tok === '\uFFFD' ? tok : label(tok); renderDecoded();
+    if (tok !== '\uFFFD') { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
+    tape.textContent = symbols + '  →  ' + shown;
+    const hit = tok === target || (ALIASES[tok] === target) || codeFor(target) === symbols;
+    if (hit) { targetResult.textContent = 'sent'; targetResult.className = 'result ok'; setTimeout(setTarget, 900); }
+    else { targetResult.textContent = tok === '\uFFFD' ? 'not a character' : `that was ${shown}`; targetResult.className = 'result bad'; }
+    symbols = '';
+    wordTimer = setTimeout(() => { if (text && !text.endsWith(' ')) { text += ' '; renderDecoded(); } }, Math.max(0.5, kp.word - kp.letter) * (lastU || units().u * 1000));
+  }
+  pads.forEach(pad => {
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch {} keyDown(); });
+    pad.addEventListener('pointerup', keyUp);
+    pad.addEventListener('pointercancel', keyUp);
+    pad.addEventListener('lostpointercapture', keyUp);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space') return;
+    const t = activeTab();
+    if (t !== 'key' && !(t === 'learn' && tryTarget) && !(sendItem && t === sendTab)) return;
+    const a = document.activeElement;
+    if (a && ['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(a.tagName) && !pads.includes(a)) return;
+    e.preventDefault(); keyDown();
+  });
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && keyIsDown) { e.preventDefault(); keyUp(); } });
+  window.addEventListener('blur', keyUp);
+  document.getElementById('keyNext').addEventListener('click', setTarget);
+  document.getElementById('keyClear').addEventListener('click', () => { text = ''; symbols = ''; tape.textContent = ''; renderDecoded(); keypad.focus(); });
+  setTarget(); renderDecoded();
+
+  // ======================================================================
+  // External paddle through an audio input
+  // ======================================================================
+  const ext = { stream: null, node: null, src: null, sink: null, label: '', cal: null, map: null, pressed: [false, false], cand: [0, 0], frames: null, calStep: null };
+  const extConnect = document.getElementById('extConnect'), extDevice = document.getElementById('extDevice'), extCal = document.getElementById('extCal');
+  const extDisconnect = document.getElementById('extDisconnect'), extStatus = document.getElementById('extStatus'), extPanel = document.getElementById('extPanel');
+  const extMode = document.getElementById('extMode'), extSwap = document.getElementById('extSwap'), extTone = document.getElementById('extTone');
+  const calBox = document.getElementById('calBox'), calStep = document.getElementById('calStep'), calCount = document.getElementById('calCount'), calNote = document.getElementById('calNote');
+  const lvEls = [document.getElementById('lvL'), document.getElementById('lvR')], dbEls = [document.getElementById('dbL'), document.getElementById('dbR')];
+  const stDit = document.getElementById('stDit'), stDah = document.getElementById('stDah');
+  const DB_MIN = -90;
+  const toDb = ms => Math.max(DB_MIN, 10 * Math.log10(ms + 1e-12));
+  const pct = db => Math.round(Math.min(100, Math.max(0, (db - DB_MIN) / -DB_MIN * 100)));
+  const WORKLET = `class P extends AudioWorkletProcessor{constructor(){super();this.acc=[0,0];this.n=0;}process(inp){const c=inp[0];if(!c||!c.length)return true;for(let k=0;k<2;k++){const ch=c[Math.min(k,c.length-1)];let s=0;for(let i=0;i<ch.length;i++)s+=ch[i]*ch[i];this.acc[k]=Math.max(this.acc[k],s/ch.length);}if(++this.n>=4){this.port.postMessage({lv:this.acc,t:currentTime});this.acc=[0,0];this.n=0;}return true;}}registerProcessor('morse-levels',P);`;
+
+  function extSay(msg, bad) { extStatus.textContent = msg; extStatus.style.color = bad ? 'var(--bad)' : ''; }
+
+  async function connectExt(deviceId) {
+    audio();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { extSay('This browser has no audio input API, so a paddle cannot be read here.', true); return; }
+    disconnectExt(true);
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } } });
+    } catch (e) {
+      const name = e && e.name;
+      if (name === 'NotAllowedError' || name === 'SecurityError') extSay('Microphone access was refused. Inside an embedded view it is not available at all: open the page in its own browser tab, then allow the microphone when asked.', true);
+      else if (name === 'NotFoundError' || name === 'OverconstrainedError') extSay('No audio input was found. Plug the USB adapter in first, then try again.', true);
+      else extSay('Could not open the audio input: ' + (e && e.message || name || 'unknown error'), true);
+      return;
+    }
+    ext.stream = stream;
+    const track = stream.getAudioTracks()[0];
+    ext.label = track.label || 'audio input';
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+      const curId = track.getSettings().deviceId;
+      extDevice.innerHTML = devs.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === curId ? ' selected' : ''}>${esc(d.label || 'Audio input')}</option>`).join('');
+      extDevice.hidden = devs.length < 2;
+    } catch { extDevice.hidden = true; }
+    ext.src = ctx.createMediaStreamSource(stream);
+    try {
+      const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+      await ctx.audioWorklet.addModule(url);
+      ext.node = new AudioWorkletNode(ctx, 'morse-levels', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'discrete' });
+      ext.node.port.onmessage = e => onLevels(e.data.lv, e.data.t * 1000);
+      ext.src.connect(ext.node);
+    } catch {
+      // Older browsers: ScriptProcessor at the same cadence.
+      ext.node = ctx.createScriptProcessor(512, 2, 1);
+      ext.node.onaudioprocess = ev => {
+        const lv = [0, 1].map(k => { const ch = ev.inputBuffer.getChannelData(Math.min(k, ev.inputBuffer.numberOfChannels - 1)); let s = 0; for (let i = 0; i < ch.length; i++) s += ch[i] * ch[i]; return s / ch.length; });
+        onLevels(lv, ev.playbackTime * 1000);
+      };
+      ext.sink = ctx.createGain(); ext.sink.gain.value = 0;
+      ext.src.connect(ext.node); ext.node.connect(ext.sink); ext.sink.connect(ctx.destination);
+    }
+    track.addEventListener('ended', () => { disconnectExt(); extSay('The adapter was unplugged.', true); });
+    extConnect.hidden = true; extCal.hidden = false; extDisconnect.hidden = false; extPanel.hidden = false;
+    const saved = state.ext && state.ext.label === ext.label ? state.ext : null;
+    if (saved) { ext.cal = saved.cal; if (saved.cal.kind) extKind.value = saved.cal.kind; applyCalibration(false); extSay(`Listening to ${ext.label}. Using the calibration saved for it.`); }
+    else { extSay(`Listening to ${ext.label}.`); startCalibration(); }
+  }
+  function disconnectExt(quiet) {
+    if (ext.stream) ext.stream.getTracks().forEach(t => t.stop());
+    if (ext.src) try { ext.src.disconnect(); } catch {}
+    if (ext.node) try { ext.node.disconnect(); ext.node.port && (ext.node.port.onmessage = null); ext.node.onaudioprocess = null; } catch {}
+    if (ext.sink) try { ext.sink.disconnect(); } catch {}
+    ext.stream = ext.src = ext.node = ext.sink = null; ext.map = null; ext.frames = null; ext.calStep = null;
+    setPaddle(0, false); setPaddle(1, false); keyerStop();
+    if (!quiet) { extConnect.hidden = false; extCal.hidden = true; extDisconnect.hidden = true; extPanel.hidden = true; calBox.hidden = true; extMode.hidden = true; extDevice.hidden = true; extSay(''); }
+  }
+  extConnect.addEventListener('click', () => connectExt(state.ext && state.ext.deviceId));
+  extDisconnect.addEventListener('click', () => disconnectExt());
+  extDevice.addEventListener('change', () => connectExt(extDevice.value));
+  extCal.addEventListener('click', startCalibration);
+  document.getElementById('calCancel').addEventListener('click', () => { ext.calStep = null; calBox.hidden = true; if (ext.cal) applyCalibration(false); else extSay('Calibration cancelled. The paddle will not key until you calibrate.', true); });
+
+  // ---- calibration: hands off, hold dit, hold dah ----
+  const extKind = document.getElementById('extKind');
+  const CAL_PADDLE = [
+    { key: 'open', step: 'Hands off the paddle', note: 'Measuring the idle level.', hold: 1500, skip: 300 },
+    { key: 'dit', step: 'Hold the dit paddle', note: 'Usually the left one. Keep it pressed until the count ends.', hold: 2500, skip: 900 },
+    { key: 'dah', step: 'Hold the dah paddle', note: 'Usually the right one. Keep it pressed until the count ends.', hold: 2500, skip: 900 }
+  ];
+  const CAL_STRAIGHT = [
+    { key: 'open', step: 'Hands off the key', note: 'Measuring the idle level.', hold: 1500, skip: 300 },
+    { key: 'dit', step: 'Press and hold the key', note: 'Keep it down until the count ends.', hold: 2500, skip: 900 }
+  ];
+  let CAL_STEPS = CAL_PADDLE;
+  extKind.addEventListener('change', () => { state.extKind = extKind.value; persist(); if (ext.stream) startCalibration(); });
+  if (state.extKind) extKind.value = state.extKind;
+  function startCalibration() {
+    if (!ext.stream) return;
+    keyerStop(); setPaddle(0, false); setPaddle(1, false);
+    CAL_STEPS = extKind.value === 'straight' ? CAL_STRAIGHT : CAL_PADDLE;
+    ext.map = null; ext.frames = { open: [], dit: [], dah: [] }; ext.calStep = 0; ext.calStart = performance.now();
+    calBox.hidden = false; extMode.hidden = true;
+    renderCalStep();
+  }
+  function renderCalStep() {
+    const st = CAL_STEPS[ext.calStep];
+    calStep.textContent = st.step; calNote.textContent = st.note;
+    calCount.textContent = Math.max(0, Math.ceil((st.hold - (performance.now() - ext.calStart)) / 1000)) + 's';
+  }
+  function calFrame(db) {
+    const st = CAL_STEPS[ext.calStep];
+    const t = performance.now() - ext.calStart;
+    if (t >= st.skip) ext.frames[st.key].push(db.slice());
+    renderCalStep();
+    if (t >= st.hold) {
+      ext.calStep++; ext.calStart = performance.now();
+      if (ext.calStep >= CAL_STEPS.length) { ext.calStep = null; calBox.hidden = true; finishCalibration(); }
+      else renderCalStep();
+    }
+  }
+  const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : DB_MIN; };
+  function finishCalibration() {
+    const stats = { kind: extKind.value };
+    for (const k of ['open', 'dit', 'dah']) {
+      const fr = ext.frames[k].length ? ext.frames[k] : ext.frames.open;
+      stats[k] = [0, 1].map(ch => { const v = fr.map(f => f[ch]); const m = median(v); return { m, spread: median(v.map(x => Math.abs(x - m))) || 1 }; });
+    }
+    ext.cal = stats;
+    state.ext = { label: ext.label, deviceId: extDevice.value || undefined, cal: stats }; persist();
+    applyCalibration(true);
+  }
+  // Decide, per paddle, which channel shows it and at what level.
+  function applyCalibration(announce) {
+    const c = ext.cal; if (!c) return;
+    const sep = (a, b, ch) => Math.abs(a[ch].m - b[ch].m) / Math.max(6, 4 * Math.max(a[ch].spread, b[ch].spread));
+    const best = k => { const s0 = sep(c[k], c.open, 0), s1 = sep(c[k], c.open, 1); return s0 >= s1 ? { ch: 0, s: s0 } : { ch: 1, s: s1 }; };
+    const d = best('dit'), a = best('dah');
+    const seen = { dit: d.s >= 1, dah: c.kind === 'straight' ? false : a.s >= 1 };
+    let mode, text;
+    if (c.kind === 'straight') {
+      if (!seen.dit) { mode = 'none'; text = 'Pressing the key did not change the signal. Check the cable and the input, pick the right device, then calibrate again.'; }
+      else { mode = 'straight'; text = `Straight key on the ${d.ch ? 'right' : 'left'} channel. Tap for a dit, hold for a dah. Turn on "Match my speed" above if you send slower or faster than the slider.`; }
+    }
+    else if (!seen.dit && !seen.dah) { mode = 'none'; text = 'Neither paddle changed the signal. Check the cable and the input, pick the right device, then calibrate again.'; }
+    else if (seen.dit && seen.dah && d.ch !== a.ch) { mode = 'stereo'; text = `Dit on the ${d.ch ? 'right' : 'left'} channel, dah on the ${a.ch ? 'right' : 'left'}. Full paddle keying, squeeze included.`; }
+    else if (seen.dit && seen.dah && sep(c.dit, c.dah, d.ch) >= 1) { mode = 'levels'; text = 'Both paddles arrive on one channel at different levels. Paddle keying works; squeezing both at once is not detected.'; }
+    else if (seen.dit && seen.dah) { mode = 'straight'; text = 'The adapter can only tell pressed from not pressed, so either paddle works as a straight key: tap for a dit, hold for a dah.'; }
+    else { mode = 'straight'; text = `Only the ${seen.dit ? 'dit' : 'dah'} paddle was seen. It works as a straight key: tap for a dit, hold for a dah. If both paddles should work, check the plug is fully in and calibrate again.`; }
+    const ch = d.s >= a.s ? d.ch : a.ch;
+    ext.map = { mode, ch, ditCh: d.ch, dahCh: a.ch, keys: ['dit', 'dah'].filter(k => seen[k] && (k === 'dit' ? d.ch : a.ch) === ch) };
+    extMode.hidden = false; extMode.className = 'ext-mode ' + (mode === 'none' ? 'bad' : 'ok'); extMode.textContent = text;
+    for (const ch of [0, 1]) ['open', 'dit', 'dah'].forEach((k, i) => { const mk = document.getElementById(`mk${ch ? 'R' : 'L'}${i}`); const show = k === 'open' || (k === 'dit' ? seen.dit && d.ch === ch : seen.dah && a.ch === ch); mk.style.display = show ? 'block' : 'none'; mk.style.left = pct(c[k][ch].m) + '%'; });
+    if (announce) extSay(mode === 'none' ? 'Calibration found nothing to key from.' : `Calibrated ${ext.label}. Key away.`, mode === 'none');
+  }
+  // Classify one frame of levels into paddle states.
+  function classify(db) {
+    const c = ext.cal, m = ext.map; if (!c || !m || m.mode === 'none') return [false, false];
+    const nearest = (ch, keys) => { let bestK = 'open', bestD = Infinity; for (const k of keys) { const dd = Math.abs(db[ch] - c[k][ch].m); if (dd < bestD) { bestD = dd; bestK = k; } } return bestK; };
+    if (m.mode === 'stereo') return [nearest(m.ditCh, ['open', 'dit']) === 'dit', nearest(m.dahCh, ['open', 'dah']) === 'dah'];
+    if (m.mode === 'levels') { const k = nearest(m.ch, ['open', 'dit', 'dah']); return [k === 'dit', k === 'dah']; }
+    return [nearest(m.ch, ['open', ...m.keys]) !== 'open', false];
+  }
+  function onLevels(lv, tms) {
+    const db = lv.map(toDb);
+    for (const ch of [0, 1]) { lvEls[ch].style.width = pct(db[ch]) + '%'; dbEls[ch].textContent = Math.round(db[ch]) + ' dB'; }
+    if (ext.calStep !== null && ext.calStep !== undefined) { calFrame(db); return; }
+    const want = classify(db);
+    for (const i of [0, 1]) {
+      if (want[i] === ext.pressed[i]) { ext.cand[i] = 0; continue; }
+      if (++ext.cand[i] >= Math.max(1, Math.round(kp.deb / 10.7))) { ext.cand[i] = 0; setPaddle(i, want[i], tms); }
+    }
+  }
+  function setPaddle(i, down, tms) {
+    if (ext.pressed[i] === down) return;
+    ext.pressed[i] = down;
+    (i === 0 ? stDit : stDah).classList.toggle('on', down);
+    if (!ext.map) return;
+    if (ext.map.mode === 'straight') { if (down) keyDown(tms); else keyUp(tms); return; }
+    const which = (i === 0) !== extSwap.checked ? 'dit' : 'dah';
+    if (down) { if (kp.mode === 'B') keyer.latch[which] = true; if (!keyer.running) keyerNext(); }
+  }
+  // ---- the page as an iambic keyer (mode B) ----
+  const keyer = { running: false, latch: { dit: false, dah: false }, last: null, el: null, timer: null };
+  const held = which => { const i = (which === 'dit') !== extSwap.checked ? 0 : 1; return ext.pressed[i]; };
+  function keyerNext() {
+    const dit = held('dit') || keyer.latch.dit, dah = held('dah') || keyer.latch.dah;
+    let el = null;
+    if (keyer.last === '.' && dah) el = '-';
+    else if (keyer.last === '-' && dit) el = '.';
+    else if (dit) el = '.';
+    else if (dah) el = '-';
+    keyer.latch.dit = keyer.latch.dah = false;
+    if (!el) { keyer.running = false; keyer.last = null; return; }
+    keyer.running = true; keyer.last = el; keyer.el = el;
+    const u = keyerDit();
+    keyDown();
+    keyer.timer = setTimeout(() => { keyUp(); keyer.el = null; keyer.timer = setTimeout(keyerNext, kp.gap * u); }, el === '.' ? u : kp.dah * u);
+  }
+  function keyerStop() { clearTimeout(keyer.timer); if (keyer.running) keyUp(); keyer.running = false; keyer.last = null; keyer.el = null; keyer.latch.dit = keyer.latch.dah = false; }
+
+  // ======================================================================
+  // Words index
+  // ======================================================================
+  const wlist = document.getElementById('wlist'), wordEmpty = document.getElementById('wordEmpty'), wordCount = document.getElementById('wordCount');
+  const wordSearch = document.getElementById('wordSearch'), hearable = document.getElementById('hearable'), wordLen = document.getElementById('wordLen');
+  const wordCats = document.getElementById('wordCats');
+  let wordCat = 'all', visibleWords = [];
+
+  wordCats.innerHTML = `<button class="chip" aria-pressed="true" data-cat="all">All</button>` +
+    Object.entries(CATS).map(([k, v]) => `<button class="chip" aria-pressed="false" data-cat="${k}">${v}</button>`).join('');
+  wordCats.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    wordCats.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true'); wordCat = b.dataset.cat; renderWords();
+  });
+  wordSearch.addEventListener('input', renderWords);
+  hearable.addEventListener('change', renderWords);
+  wordLen.addEventListener('change', renderWords);
+
+  const hearableNow = item => tokens(item.t).every(tok => tok === ' ' || unlocked(tok));
+  const lengthOf = item => tokens(item.t).filter(t => t !== ' ').length;
+
+  function renderWords() {
+    const q = wordSearch.value.trim().toLowerCase();
+    visibleWords = WORDS.filter(item => {
+      if (wordCat !== 'all' && item.cat !== wordCat) return false;
+      if (hearable.checked && !hearableNow(item)) return false;
+      const n = lengthOf(item);
+      if (wordLen.value === 'short' && n > 3) return false;
+      if (wordLen.value === 'medium' && (n < 4 || n > 6)) return false;
+      if (wordLen.value === 'long' && n < 7) return false;
+      if (q) {
+        const hay = (display(tokens(item.t)) + ' ' + item.t + ' ' + item.m + ' ' + CATS[item.cat]).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    wlist.innerHTML = visibleWords.map((item, i) => {
+      const toks = tokens(item.t);
+      const code = toks.map(t => t === ' ' ? '/' : codeFor(t)).join(' ');
+      const can = hearableNow(item);
+      return `<div class="witem${can ? '' : ' locked'}" data-i="${i}">
+        <button class="wplay" aria-label="Play ${esc(display(toks))}">
+          <span class="t${item.cat === 'prosign' ? ' pro' : ''}">${esc(display(toks))}</span>
+          <span class="meaning">${esc(item.m)}</span>
+          <span class="cat${can ? '' : ' locked'}">${can ? CATS[item.cat] : 'later lesson'}</span>
+          <span class="m">${code}</span>
+        </button>
+        <button class="wsend" aria-label="Practice sending ${esc(display(toks))}">Send</button>
+      </div>`;
+    }).join('');
+    if (sendItem) wlist.querySelector(`[data-i="${visibleWords.indexOf(sendItem)}"]`)?.classList.add('sending');
+    wordEmpty.hidden = visibleWords.length > 0;
+    wordCount.textContent = `${visibleWords.length} of ${WORDS.length}`;
+  }
+  function playWordItem(el, item, onEnd) {
+    document.querySelectorAll('.witem.playing').forEach(x => x.classList.remove('playing'));
+    el?.classList.add('playing');
+    showText(display(tokens(item.t)));
+    play(item.t, { onChar: tok => showChar(tok), onSymbol: readoutHooks().onSymbol, onEnd: () => { el?.classList.remove('playing'); showText(display(tokens(item.t))); onEnd && onEnd(); } });
+  }
+  wlist.addEventListener('click', e => {
+    const el = e.target.closest('.witem'); if (!el) return;
+    const item = visibleWords[+el.dataset.i];
+    if (e.target.closest('.wsend')) startSend(item, null);
+    else playWordItem(el, item);
+  });
+
+  // ---------- sending practice ----------
+  const sendBox = document.getElementById('send'), sendText = document.getElementById('sendText'), sendTape = document.getElementById('sendTape');
+  const sendResult = document.getElementById('sendResult'), sendCode = document.getElementById('sendCode');
+  const sendSlips = document.getElementById('sendSlips'), sendTime = document.getElementById('sendTime'), sendQueueEl = document.getElementById('sendQueue');
+  let sendItem = null, sendToks = [], sendPos = 0, sendErrors = 0, sendStarted = 0, sendDone = false, sendQueue = null, sendQueuePos = 0, sendTimer = null, sendTab = 'words';
+  const nextSendPos = from => { let i = from; while (i < sendToks.length && sendToks[i] === ' ') i++; return i; };
+  function startSend(item, queue, qpos = 0, tab = 'words') {
+    clearTimeout(sendTimer); stop();
+    sendItem = item; sendQueue = queue; sendQueuePos = qpos; sendTab = tab;
+    const slot = document.getElementById(tab === 'translate' ? 'sendSlotTranslate' : 'sendSlotWords');
+    if (sendBox.parentElement !== slot) slot.appendChild(sendBox);
+    document.getElementById('sendNext').hidden = tab === 'translate';
+    sendToks = tokens(item.t).filter(t => t === ' ' || codeFor(t)).filter((t, i, a) => !(t === ' ' && (i === 0 || a[i - 1] === ' ')));
+    while (sendToks.length && sendToks[sendToks.length - 1] === ' ') sendToks.pop();
+    sendBox.hidden = false;
+    wlist.querySelectorAll('.sending').forEach(x => x.classList.remove('sending'));
+    const row = wlist.querySelector(`[data-i="${visibleWords.indexOf(item)}"]`);
+    row?.classList.add('sending');
+    restartSend();
+    sendQueueEl.textContent = queue ? `${qpos + 1} of ${queue.length} in the list` : '';
+    keypadWords.focus({ preventScroll: true });
+    sendBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function restartSend() {
+    symbols = ''; sendPos = nextSendPos(0); sendErrors = 0; sendStarted = 0; sendDone = false;
+    sendTape.textContent = ''; sendResult.textContent = ''; sendResult.className = 'try-result';
+    sendSlips.textContent = ''; sendTime.textContent = '';
+    renderSendText();
+  }
+  function renderSendText() {
+    sendText.innerHTML = sendToks.map((t, i) => t === ' ' ? '<span class="sp"></span>'
+      : `<span class="${i < sendPos ? 'done' : i === sendPos ? 'cur' : ''}" data-p="${i}">${esc(label(t))}</span>`).join('');
+    const cur = sendToks[sendPos];
+    sendCode.textContent = cur ? `${label(cur)} is ${codeFor(cur)}` : `${sendToks.filter(t => t !== ' ').length} characters sent`;
+    sendText.querySelector('.cur')?.scrollIntoView({ block: 'nearest' });
+  }
+  function wordsEndChar() {
+    if (!symbols || !sendItem || sendDone) return;
+    const expected = sendToks[sendPos];
+    const tok = REVERSE[symbols];
+    const hit = tok === expected || ALIASES[tok] === expected || codeFor(expected) === symbols;
+    const sent = symbols; symbols = '';
+    if (hit) {
+      showChar(expected); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done'));
+      sendTape.textContent = sent + '  →  ' + label(expected);
+      sendResult.textContent = ''; sendResult.className = 'try-result';
+      sendPos = nextSendPos(sendPos + 1);
+      renderSendText();
+      if (sendPos >= sendToks.length) finishSend();
+    } else {
+      sendErrors++;
+      const name = tok ? label(tok) + (ALIASES[tok] ? ' ' + ALIASES[tok] : '') : null;
+      sendTape.textContent = sent + '  →  ' + (name || '?');
+      sendResult.className = 'try-result bad';
+      sendResult.innerHTML = `${name ? 'That was ' + esc(name) : 'Not a character'}. ${esc(label(expected))} is <span class="m">${codeFor(expected)}</span>. Try it again.`;
+      if (tok) { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
+      const span = sendText.querySelector(`[data-p="${sendPos}"]`);
+      span?.classList.add('miss'); setTimeout(() => span?.classList.remove('miss'), 600);
+    }
+    sendSlips.textContent = sendErrors ? `${sendErrors} slip${sendErrors === 1 ? '' : 's'}` : '';
+  }
+  function finishSend() {
+    sendDone = true;
+    const secs = (performance.now() - sendStarted) / 1000;
+    sendTime.textContent = `${secs.toFixed(1)} s`;
+    sendResult.className = 'try-result ok';
+    const more = sendQueue && sendQueuePos + 1 < sendQueue.length;
+    sendResult.innerHTML = `Sent ${esc(display(sendToks))}${sendErrors ? ` with ${sendErrors} slip${sendErrors === 1 ? '' : 's'}` : ' clean'}. <small>${more ? 'Next one in a moment, or press N.' : sendQueue ? 'That was the whole list.' : 'Key again to send it once more.'}</small>`;
+    if (sendTab === 'translate') spans.forEach(sp => sp.classList.remove('hl'));
+    showText(display(sendToks));
+    if (more) sendTimer = setTimeout(nextSend, 1800);
+  }
+  function nextSend() {
+    clearTimeout(sendTimer);
+    if (sendTab === 'translate') { restartSend(); return; }
+    if (sendQueue) {
+      if (sendQueuePos + 1 < sendQueue.length) startSend(sendQueue[sendQueuePos + 1], sendQueue, sendQueuePos + 1);
+      else { sendResult.className = 'try-result ok'; sendResult.textContent = 'That was the whole list. Close this, or pick another word.'; }
+    } else {
+      const i = visibleWords.indexOf(sendItem);
+      if (visibleWords.length) startSend(visibleWords[(i + 1) % visibleWords.length], null);
+    }
+  }
+  function hearSend() { if (!sendItem) return; playWordItem(null, sendItem); keypadWords.focus({ preventScroll: true }); }
+  document.getElementById('sendHear').addEventListener('click', hearSend);
+  document.getElementById('sendNext').addEventListener('click', nextSend);
+  document.getElementById('sendClose').addEventListener('click', () => { clearTimeout(sendTimer); sendItem = null; sendQueue = null; sendBox.hidden = true; wlist.querySelectorAll('.sending').forEach(x => x.classList.remove('sending')); });
+  document.getElementById('wordsSendAll').addEventListener('click', () => {
+    if (!visibleWords.length) return;
+    let queue = visibleWords.slice();
+    if (document.getElementById('wordsShuffle').checked) queue.sort(() => Math.random() - 0.5);
+    startSend(queue[0], queue, 0);
+  });
+  document.getElementById('wordsPlayAll').addEventListener('click', () => {
+    let order = visibleWords.map((_, i) => i);
+    if (document.getElementById('wordsShuffle').checked) order.sort(() => Math.random() - 0.5);
+    let k = 0;
+    const next = () => {
+      if (k >= order.length) return;
+      const i = order[k++];
+      const el = wlist.querySelector(`[data-i="${i}"]`);
+      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      playWordItem(el, visibleWords[i], () => { playing = { timers: [setTimeout(next, units().gapWord * 1000)] }; });
+    };
+    next();
+  });
+  document.getElementById('wordsStop').addEventListener('click', stop);
+  document.getElementById('wordsDrill').addEventListener('click', () => {
+    if (!visibleWords.length) return;
+    const catName = wordCat === 'all' ? 'your selection' : CATS[wordCat].toLowerCase();
+    setWordSource({ label: catName + (wordSearch.value.trim() ? ` matching "${wordSearch.value.trim()}"` : ''), items: visibleWords.map(w => w.t) });
+    openTab('listen');
+    nextQuestion();
+  });
+
+  // ======================================================================
+  // Translate
+  // ======================================================================
+  const xin = document.getElementById('xin'), xout = document.getElementById('xout');
+  const isMorse = s => /^[.\-\s/|·•–—]+$/.test(s.trim()) && /[.\-·•–—]/.test(s);
+  function fromMorse(s) {
+    return normCode(s).trim().split(/\s*[\/|]\s*|\s{3,}/).map(w => w.trim().split(/\s+/).map(c => { const t = REVERSE[c]; return t ? (isProsign(t) ? t : t) : '\uFFFD'; }).join('')).join(' ');
+  }
+  let spans = [];
+  function renderXlate() {
+    const v = xin.value;
+    spans = [];
+    if (!v.trim()) { xout.innerHTML = '<span style="color:var(--muted)">Nothing to translate yet.</span>'; return; }
+    if (isMorse(v)) { xout.textContent = fromMorse(v); return; }
+    const toks = tokens(v);
+    let i = 0, html = '';
+    toks.forEach(tok => {
+      if (tok === ' ') { html += ' <span class="w">/</span> '; return; }
+      const code = codeFor(tok);
+      html += (html && !html.endsWith('> ') ? ' ' : '') + `<span data-i="${i++}" title="${esc(label(tok))}">${code || '?'}</span>`;
+    });
+    xout.innerHTML = html;
+    spans = [...xout.querySelectorAll('[data-i]')];
+  }
+  xin.addEventListener('input', renderXlate);
+  renderXlate();
+  document.getElementById('xplay').addEventListener('click', () => {
+    const v = xin.value;
+    const txt = isMorse(v) ? fromMorse(v) : v;
+    const hooks = readoutHooks();
+    let n = 0;
+    play(txt, {
+      ...hooks,
+      onChar: tok => { hooks.onChar(tok); spans.forEach(s => s.classList.remove('hl')); spans[n++]?.classList.add('hl'); },
+      onEnd: () => spans.forEach(s => s.classList.remove('hl'))
+    });
+  });
+  document.getElementById('xstop').addEventListener('click', stop);
+  document.getElementById('xsend').addEventListener('click', () => {
+    const v = xin.value;
+    const txt = (isMorse(v) ? fromMorse(v) : v).replace(/\uFFFD/g, '').trim();
+    if (!tokens(txt).some(t => t !== ' ' && codeFor(t))) { xout.innerHTML = '<span style="color:var(--muted)">Type a message first.</span>'; return; }
+    startSend({ t: txt, cat: 'custom', m: 'Your message' }, null, 0, 'translate');
+  });
+  xin.addEventListener('input', () => { if (sendItem && sendTab === 'translate') { sendItem = null; sendBox.hidden = true; } });
+
+  // ======================================================================
+  // Boot
+  // ======================================================================
+  renderLesson(); renderStats(); renderWords();
+  const h = location.hash.slice(1);
+  if (TABS.includes(h)) openTab(h);
+})();
+</script>
+</body>
+</html>
