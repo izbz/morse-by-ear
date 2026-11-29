@@ -80,48 +80,29 @@
   nav button:focus-visible { outline-offset: -3px; }
 
   /* ---------- lamp ---------- */
-  .signal { display: grid; grid-template-columns: 180px 1fr auto; gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px; }
-  .lamp { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3C4A5E, var(--lamp-off) 70%); box-shadow: inset 0 -6px 14px rgba(0,0,0,.35), 0 0 0 10px var(--surface-2), 0 0 0 11px var(--line); transition: background .06s linear, box-shadow .06s linear; position: relative; justify-self: center; }
-  .lamp::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); }
-  .lamp.on { background: radial-gradient(circle at 40% 35%, #FFD57A, var(--lamp) 55%, var(--lamp-deep) 100%); box-shadow: inset 0 -4px 10px rgba(120,60,0,.25), 0 0 0 10px var(--surface-2), 0 0 0 11px var(--line), 0 0 60px 10px rgba(242,169,59,.55); }
-  .readout { min-width: 0; }
-  .readout .char { font-size: 5.647rem; line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variation-settings: "opsz" 96; min-height: 96px; overflow-wrap: anywhere; }
-  .readout .char.small { font-size: 2.588rem; min-height: 96px; display: flex; align-items: center; font-weight: 400; letter-spacing: 0; }
+  /* The player is one fixed-height bar: nothing in it changes size while sound plays or keys go down. */
+  .signal { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 20px; min-height: 108px; }
+  .lamp { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3C4A5E, var(--lamp-off) 70%); box-shadow: inset 0 -4px 10px rgba(0,0,0,.35), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--line); transition: background .06s linear, box-shadow .06s linear; position: relative; justify-self: center; }
+  .lamp::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); }
+  .lamp.on { background: radial-gradient(circle at 40% 35%, #FFD57A, var(--lamp) 55%, var(--lamp-deep) 100%); box-shadow: inset 0 -2px 6px rgba(120,60,0,.25), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--line), 0 0 36px 8px rgba(242,169,59,.55); }
+  .readout { min-width: 0; display: grid; grid-template-rows: 2.75rem 16px 1.25rem; row-gap: 4px; align-content: center; }
+  .readout .char { font-size: 2.4rem; line-height: 2.75rem; height: 2.75rem; font-weight: 400; letter-spacing: -0.02em; font-variation-settings: "opsz" 96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .readout .char.small { font-size: 1.25rem; font-weight: 500; letter-spacing: .02em; }
   .readout .char.empty { color: var(--line); }
-  .pills { display: flex; gap: 10px; align-items: center; margin: 14px 0 8px; min-height: 22px; flex-wrap: wrap; }
-  .pill { height: 20px; border-radius: 10px; background: var(--line); transition: background .05s linear; }
-  .pill.dit { width: 20px; }
-  .pill.dah { width: 60px; }
+  .pills { display: flex; gap: 6px; align-items: center; height: 16px; overflow: hidden; flex-wrap: nowrap; }
+  .pill { height: 12px; border-radius: 6px; background: var(--line); transition: background .05s linear; flex: none; }
+  .pill.dit { width: 12px; }
+  .pill.dah { width: 36px; }
   .pill.lit { background: var(--lamp); }
   .pill.done { background: var(--ink); }
-  .spoken { font-family: var(--mono); color: var(--muted); font-size: 0.8824rem; min-height: 22px; }
-  .speed { display: grid; grid-template-columns: auto auto; gap: 12px 20px; align-self: start; font-size: 0.8235rem; color: var(--muted); }
-  .speed label { display: grid; gap: 4px; justify-items: end; white-space: nowrap; }
-  .speed input[type=range] { width: 120px; accent-color: var(--ink); }
+  .spoken { font-family: var(--mono); color: var(--muted); font-size: 0.8235rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .speed { display: grid; grid-template-columns: auto auto; gap: 8px 20px; font-size: 0.8235rem; color: var(--muted); }
+  .speed label { display: grid; gap: 2px; justify-items: end; white-space: nowrap; }
+  .speed input[type=range] { width: 120px; accent-color: var(--ink); margin: 0; }
   .speed output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  .speed-toggle { display: none; }
 
   .stick { position: sticky; top: var(--nav-h, 49px); z-index: 4; background: var(--bg); padding: 4px 0 10px; }
-  .speed-toggle { display: none; }
-  /* Compact player: on phones, and on any screen once the page is scrolled. */
-  .signal.compact { grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 14px; align-items: center; }
-  .signal.compact .speed-toggle { display: block; position: absolute; top: 10px; right: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: .8235rem; font-weight: 600; color: var(--muted); }
-  .signal.compact .lamp { width: 56px; height: 56px; box-shadow: inset 0 -3px 8px rgba(0,0,0,.35), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--line); }
-  .signal.compact .lamp.on { box-shadow: inset 0 -2px 6px rgba(120,60,0,.25), 0 0 0 5px var(--surface-2), 0 0 0 6px var(--line), 0 0 30px 6px rgba(242,169,59,.55); }
-  .signal.compact .lamp::after { inset: 7px; }
-  .signal.compact .readout { padding-right: 70px; }
-  .signal.compact .readout .char { font-size: 2.4rem; min-height: 2.6rem; }
-  .signal.compact .readout .char.small { font-size: 1.3rem; min-height: 2.6rem; }
-  .signal.compact .pills { margin: 6px 0 4px; gap: 6px; }
-  .signal.compact .pill { height: 12px; border-radius: 6px; }
-  .signal.compact .pill.dit { width: 12px; }
-  .signal.compact .pill.dah { width: 36px; }
-  .signal.compact .spoken { font-size: .76rem; }
-  .signal.compact .speed { display: none; grid-column: 1 / -1; justify-items: start; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-  .signal.compact.show-speed .speed { display: grid; }
-  .signal.compact .speed label { justify-items: start; }
-  #stick .try { margin-top: 10px; background: var(--surface); position: relative; }
-  .try-close { position: absolute; top: 12px; right: 14px; }
-  #stick .try .try-head { padding-right: 90px; }
   .tips { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: .8235rem; color: var(--muted); }
   .tips kbd { margin-right: 2px; }
 
@@ -136,14 +117,16 @@
   p { margin: 0 0 12px; max-width: 62ch; }
   .lede { color: var(--muted); }
   .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .btn { border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+  .btn { border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); border-radius: 999px; padding: 8px 20px; min-height: 40px; font-weight: 600; white-space: nowrap; }
   .btn:hover { opacity: .88; }
   .btn.quiet { background: transparent; color: var(--ink); }
   .btn.quiet:hover { background: var(--surface-2); }
-  .btn.small { padding: 8px 16px; min-height: 40px; font-size: 0.8824rem; }
+  .btn.small { padding: 6px 14px; min-height: 36px; font-size: 0.8824rem; }
+  .btn kbd { margin-left: 4px; }
+  .actions { margin-top: 16px; }
   .btn:disabled { opacity: .45; cursor: default; }
   kbd { font-family: var(--mono); font-size: 0.7647rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--surface-2); }
-  select { border: 1px solid var(--line); border-radius: 999px; padding: 7px 34px 7px 14px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23172230' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center; appearance: none; -webkit-appearance: none; font-weight: 600; font-size: 0.8824rem; }
+  select { border: 1px solid var(--line); border-radius: 999px; padding: 8px 34px 8px 14px; min-height: 40px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23172230' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center; appearance: none; -webkit-appearance: none; font-weight: 600; font-size: 0.8824rem; }
   :root[data-theme="dark"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23E8EEF4' stroke-width='1.8'/%3E%3C/svg%3E"); }
   .check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8824rem; color: var(--muted); cursor: pointer; }
   .check input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
@@ -151,29 +134,29 @@
   .check input:checked + span { color: var(--ink); }
 
   /* search + chips toolbar */
-  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
   .search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; background: var(--surface-2); min-width: 0; }
   .search:focus-within { border-color: var(--ink); background: var(--surface); }
   .search svg { flex: none; color: var(--muted); }
   .search input { border: 0; background: transparent; padding: 9px 0; width: 100%; min-width: 0; outline: none; }
   .search kbd { flex: none; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 15px; min-height: 40px; font-size: 0.8824rem; font-weight: 600; color: var(--muted); }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; min-height: 36px; font-size: 0.8824rem; font-weight: 600; color: var(--muted); }
   .chip:hover { border-color: var(--ink); color: var(--ink); }
   .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
   .count { font-size: 0.8235rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   /* lesson stepper */
   .lesson { display: flex; align-items: center; gap: 10px; }
-  .lesson button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1.176rem; line-height: 1; }
+  .lesson button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1.176rem; line-height: 1; }
   .lesson button:hover { background: var(--surface-2); }
   .lesson button:disabled { opacity: .35; }
   .lesson-set { font-family: var(--mono); color: var(--muted); font-size: 0.8235rem; letter-spacing: 0.15em; line-height: 1.9; }
   .lesson-set b { color: var(--ink); font-weight: 500; }
   .stage { font-size: 0.8824rem; color: var(--muted); margin-top: 6px; }
-  .nudge { display: none; margin-top: 14px; padding: 12px 16px; border-radius: var(--radius); background: var(--ok-soft); color: var(--ok); font-weight: 600; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .nudge.show { display: flex; }
-  .nudge button { border: 1px solid var(--ok); background: var(--ok); color: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 600; }
+  .nudge { display: flex; margin-top: 12px; min-height: 48px; padding: 8px 14px; border-radius: var(--radius); background: var(--surface-2); color: var(--muted); font-size: 0.8824rem; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .nudge.ready { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .nudge button { border: 1px solid var(--ok); background: var(--ok); color: #fff; border-radius: 999px; padding: 5px 14px; min-height: 32px; font-weight: 600; }
 
   /* ---------- chart ---------- */
   .chart { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-top: 16px; }
@@ -199,16 +182,19 @@
   .answer:focus { border-bottom-color: var(--ink); }
   .answer.ok { border-bottom-color: var(--ok); color: var(--ok); }
   .answer.bad { border-bottom-color: var(--bad); color: var(--bad); }
-  .verdict { min-height: 28px; font-weight: 600; margin-top: 8px; overflow-wrap: anywhere; }
+  .verdict-row { display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; min-height: 52px; }
+  .verdict { flex: 1; min-width: 0; min-height: 2.6em; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+  .verdict-row .btn { flex: none; }
+  #drillStart { min-width: 6em; }
   .verdict.ok { color: var(--ok); }
   .verdict.bad { color: var(--bad); }
   .verdict .m { font-family: var(--mono); font-weight: 500; letter-spacing: .15em; }
   .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 18px; font-size: 0.8235rem; color: var(--muted); text-align: right; }
   .stats b { display: block; font-size: 1.529rem; color: var(--ink); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 8px 14px; min-height: 38px; font-weight: 600; color: var(--muted); font-size: 0.8824rem; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 14px; min-height: 32px; font-weight: 600; color: var(--muted); font-size: 0.8824rem; }
   .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); }
-  .weak { margin-top: 18px; font-size: 0.8824rem; color: var(--muted); }
+  .weak { margin-top: 16px; min-height: 1.5em; font-size: 0.8824rem; color: var(--muted); }
   .weak .m { font-family: var(--mono); color: var(--ink); letter-spacing: .1em; }
   .source { display: none; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--lamp-soft); font-size: 0.8824rem; align-items: center; gap: 12px; flex-wrap: wrap; }
   .source.show { display: flex; }
@@ -220,10 +206,12 @@
   .keypad { user-select: none; -webkit-user-select: none; touch-action: none; height: 180px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--surface-2), var(--pad-2)); display: grid; place-items: center; font-weight: 700; font-size: 1.176rem; color: var(--muted); box-shadow: 0 6px 0 var(--pad-shadow); transition: transform .05s, box-shadow .05s, background .05s; }
   .keypad.down { transform: translateY(5px); box-shadow: 0 1px 0 var(--pad-shadow); background: linear-gradient(180deg, #FFE1A8, var(--lamp)); color: #172230; }
   .tape { font-family: var(--mono); font-size: 0.9412rem; letter-spacing: .1em; min-height: 28px; color: var(--muted); margin-top: 12px; overflow-wrap: anywhere; }
-  .decoded { font-size: 2.118rem; font-weight: 600; letter-spacing: .08em; line-height: 1.3; min-height: 56px; max-height: 190px; overflow-y: auto; border-bottom: 3px solid var(--line); padding-bottom: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-variation-settings: "opsz" 96; }
+  .decoded { font-size: 2.118rem; font-weight: 600; letter-spacing: .08em; line-height: 1.3; height: 128px; overflow-y: auto; border-bottom: 3px solid var(--line); padding-bottom: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-variation-settings: "opsz" 96; }
   .decoded .cursor { display: inline-block; width: 3px; height: 32px; background: var(--ink); vertical-align: -5px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .target { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .target { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+  .target .result { flex-basis: 100%; min-height: 1.45em; }
+  #adaptiveWpm { min-width: 9ch; }
   .target .t { font-size: 2.588rem; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
   .target .m { font-family: var(--mono); letter-spacing: .15em; color: var(--muted); }
   .target .result { font-weight: 600; }
@@ -248,6 +236,7 @@
   .witem .t { font-size: 1.176rem; font-weight: 600; letter-spacing: .02em; overflow-wrap: anywhere; }
   .witem .t.pro { letter-spacing: .06em; }
   .witem .meaning { font-size: 0.8824rem; color: var(--muted); }
+  .witem .meaning:empty { display: none; }
   .witem .m { font-family: var(--mono); font-size: 0.7647rem; color: var(--muted); letter-spacing: .1em; overflow-wrap: anywhere; grid-column: 1 / -1; margin-top: -6px; }
   .witem .cat { font-size: 0.7647rem; color: var(--muted); white-space: nowrap; }
   .witem .cat.locked { color: var(--bad); }
@@ -263,26 +252,35 @@
   .field-label { font-size: 0.8235rem; color: var(--muted); margin-bottom: 6px; }
 
   /* ---------- try it (Learn) ---------- */
-  .try { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--surface-2); }
-  .try-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-  .try-head .big { font-size: 1.647rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
-  .try-head .m { font-family: var(--mono); color: var(--muted); letter-spacing: .15em; }
-  .try-head .btn { margin-left: auto; }
-  .try-body { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
-  .keypad.small { height: 110px; font-size: 0.9412rem; padding: 0 16px; text-align: center; line-height: 1.3; background: linear-gradient(180deg, var(--surface), var(--pad-2)); }
+  .try { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--surface); display: grid; grid-template-columns: 132px 168px minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
+  .try-who { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: baseline; justify-content: start; min-width: 0; }
+  .try-who .lbl { grid-column: 1 / -1; font-size: .8235rem; color: var(--muted); white-space: nowrap; }
+  .try-who .big { font-size: 1.882rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+  .try-who .m { font-family: var(--mono); color: var(--muted); letter-spacing: .15em; }
+  .try.send .try-who .m { grid-column: 1 / -1; font-size: .8824rem; letter-spacing: .08em; line-height: 1.3; overflow-wrap: anywhere; }
+  .try.send { grid-template-areas: "who text text actions" "who pad stack stack"; }
+  .try.send .try-who { grid-area: who; align-self: center; }
+  .try.send .send-text { grid-area: text; align-self: end; }
+  .try.send .try-actions { grid-area: actions; }
+  .try.send .keypad.small { grid-area: pad; }
+  .try.send .try-stack { grid-area: stack; }
+  .keypad.small { height: 64px; font-size: 0.8235rem; padding: 0 12px; text-align: center; line-height: 1.25; background: linear-gradient(180deg, var(--surface), var(--pad-2)); }
   .keypad.small.down { background: linear-gradient(180deg, #FFE1A8, var(--lamp)); }
-  .try .timing { margin-top: 0; }
-  .ypills { margin: 12px 0 8px; }
+  .try-stack { display: grid; gap: 6px; min-width: 0; align-self: center; }
+  .try-stack .timing { margin: 0; }
+  .try-stack .tape { margin: 0; min-height: 1.4em; font-size: .8824rem; }
+  .try-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-self: start; }
+  .ypills { height: 16px; gap: 8px; }
   .pill.good { background: var(--ok); }
   .pill.off { background: var(--bad); }
-  .pill.ghost { background: transparent; border: 2px dashed var(--line); height: 16px; }
-  .try-result { font-weight: 600; min-height: 24px; }
+  .pill.ghost { background: transparent; border: 2px dashed var(--line); }
+  .try-result { font-weight: 600; font-size: .8824rem; line-height: 1.3; height: 2.6em; overflow: hidden; }
   .try-result.ok { color: var(--ok); }
   .try-result.bad { color: var(--bad); }
   .try-result .m { font-family: var(--mono); font-weight: 500; letter-spacing: .15em; }
-  .try-result small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8235rem; }
+  .try-result small { font-weight: 400; color: var(--muted); font-size: inherit; }
   .glyph.selected { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
-  .send-text { font-size: 1.765rem; font-weight: 600; letter-spacing: .06em; line-height: 1.3; margin: 0 0 8px; overflow-wrap: anywhere; font-variation-settings: "opsz" 96; }
+  .send-text { font-size: 1.5rem; font-weight: 600; letter-spacing: .06em; line-height: 1.3; margin: 0; padding: 3px 4px; height: calc(2.6em + 6px); overflow-y: auto; overflow-wrap: anywhere; font-variation-settings: "opsz" 96; }
   .send-text span { color: var(--line); border-bottom: 3px solid transparent; }
   .send-text span.done { color: var(--ok); }
   .send-text span.cur { color: #172230; background: var(--lamp); border-radius: 6px; padding: 0 .12em; box-shadow: 0 0 0 3px var(--lamp); border-bottom-color: transparent; }
@@ -290,10 +288,10 @@
   .send-text span.cur.miss { background: var(--bad); box-shadow: 0 0 0 3px var(--bad); }
   .send-text span.done + span.cur { margin-left: .04em; }
   .send-text .sp { display: inline-block; width: .6em; }
-  .send-meta { font-size: 0.8235rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .send-meta { font-size: 0.8235rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; min-height: 1.3em; }
 
   /* ---------- course, lesson line, help ---------- */
-  .course-row { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.8824rem; }
+  .course-row { margin-top: 12px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.8824rem; }
   .course-row.on { background: var(--lamp-soft); }
   .course-row .lead { font-weight: 600; }
   .course-row .note { color: var(--muted); }
@@ -363,7 +361,8 @@
   .notes-grid > * { min-width: 0; }
   #notes { min-height: 170px; font-size: 1.1rem; letter-spacing: .04em; }
   .notes-out { margin-top: 10px; min-height: 60px; }
-  .notes-pad { height: 72px; flex: 1 1 220px; }
+  .notes-pad { flex: 1 1 200px; }
+  #notesNote { min-width: 8ch; }
   .ref h3 { font-size: 1.0588rem; font-weight: 700; }
   .refgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-top: 10px; }
   .refgrid button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 8px; text-align: left; display: grid; gap: 2px; min-height: 44px; }
@@ -374,7 +373,8 @@
   .refgrid .m { font-family: var(--mono); font-size: .7rem; color: var(--muted); letter-spacing: .1em; overflow-wrap: anywhere; }
   .ref.hidden .refgrid, .ref.hidden #refHint { display: none; }
   .chal-word { font-size: 2rem; font-weight: 600; letter-spacing: .04em; line-height: 1; }
-  .chal-marks { margin: 0; font-size: 1.6rem; }
+  .chal-marks { margin-top: 10px; font-size: 1.6rem; height: auto; min-height: 1.4em; padding: 0; overflow: visible; }
+  #chalResult { height: auto; min-height: 1.4em; }
   .chal-marks span { color: var(--ink); }
   /* ---------- progress ---------- */
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
@@ -397,28 +397,40 @@
   .ptable tr.locked td { opacity: .45; }
   .ptable .untried { color: var(--muted); font-size: .8235rem; }
 
-  .hint { font-size: 0.8235rem; color: var(--muted); margin-top: 14px; }
+  .hint { font-size: 0.8235rem; color: var(--muted); margin-top: 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (max-width: 760px) {
     .stick { display: contents; }
-    .signal { position: sticky; top: var(--nav-h, 49px); z-index: 4; }
-    #stick .try { margin-top: 10px; }
-    #stick .try .try-head { padding-right: 0; padding-top: 34px; }
-    .try-close { top: 10px; right: 12px; }
+    .signal { position: sticky; top: var(--nav-h, 49px); z-index: 4; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 12px 14px; min-height: 88px; }
+    .lamp { width: 48px; height: 48px; }
+    .lamp::after { inset: 6px; }
+    .readout .char { padding-right: 76px; }
+    .speed-toggle { display: block; position: absolute; top: 10px; right: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; min-height: 32px; font-size: .8235rem; font-weight: 600; color: var(--muted); }
+    .speed { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); grid-template-columns: 1fr 1fr; gap: 10px 16px; justify-items: start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 6; }
+    .speed label { justify-items: start; }
+    .speed input[type=range] { width: 100%; }
+    .signal.show-speed .speed { display: grid; }
+    .try { margin-top: 10px; grid-template-columns: minmax(0, 1fr) auto; }
+    .try-who { grid-column: 1; grid-row: 1; }
+    .try-actions { grid-column: 2; grid-row: 1; }
+    .try .keypad.small { grid-column: 1 / -1; grid-row: 2; height: 56px; }
+    .try-stack { grid-column: 1 / -1; grid-row: 3; }
+    .try.send { grid-template-areas: "who who" "text text" "pad pad" "stack stack" "actions actions"; }
+    .try.send .keypad.small { height: 56px; }
+    .try.send .try-actions { justify-content: flex-start; }
     .keyer, .xlate, .drill { grid-template-columns: 1fr; }
     .stats { text-align: left; }
     h1 .code { display: none; }
     nav { margin-left: -20px; margin-right: -20px; padding: 0 12px; }
     nav button { padding: 12px 12px 10px; font-size: 0.9412rem; }
     .wplay { grid-template-columns: 1fr auto; }
-    .try-body { grid-template-columns: 1fr; }
     .notes-grid { grid-template-columns: 1fr; }
     .ptable .acc { grid-template-columns: 1fr 52px; min-width: 100px; }
     .wplay .meaning { grid-column: 1 / -1; }
   }
   @media (pointer: coarse) {
-    .chip, .btn.small, .seg button, .lesson-line .tiny, .lesson button, .help-btn, .wsend { min-height: 44px; }
+    .chip, .btn, .btn.small, .seg button, .lesson-line .tiny, .lesson button, .help-btn, .wsend { min-height: 44px; }
     .lesson-line .tiny, .lesson button, .help-btn { width: 44px; height: 44px; }
     .glyph { padding: 14px 12px 12px; }
     .speed input[type=range] { height: 32px; }
@@ -448,7 +460,6 @@
     <button role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false" tabindex="-1" data-tab="progress">Progress</button>
   </nav>
 
-  <div id="stickSentinel" aria-hidden="true"></div>
   <div class="stick" id="stick">
   <section class="signal" aria-label="Signal lamp">
     <button class="speed-toggle" id="speedToggle" aria-expanded="false" aria-controls="speedBox">Sound</button>
@@ -473,21 +484,20 @@
       </label>
     </div>
   </section>
-        <div class="try" id="try" hidden>
-          <button class="btn quiet small try-close" id="tryClose" aria-label="Close sending practice">Close</button>
-          <div class="try-head">
-            <span style="color:var(--muted)">Now you send</span>
+        <div class="try" id="try">
+          <div class="try-who">
+            <span class="lbl">Now you send</span>
             <span class="big" id="tryChar">K</span>
             <span class="m" id="tryCode">-.-</span>
-            <button class="btn quiet small" id="tryHear">Hear it again</button>
           </div>
-          <div class="try-body">
-            <div class="keypad small" id="keypadLearn" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
-            <div>
-              <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
-              <div class="pills ypills" id="tryPills"></div>
-              <div class="try-result" id="tryResult" aria-live="polite"></div>
-            </div>
+          <div class="keypad small" id="keypadLearn" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
+          <div class="try-stack">
+            <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
+            <div class="pills ypills" id="tryPills"></div>
+            <div class="try-result" id="tryResult" aria-live="polite"></div>
+          </div>
+          <div class="try-actions">
+            <button class="btn quiet small" id="tryHear">Hear it <kbd>H</kbd></button>
           </div>
         </div>
   </div>
@@ -498,7 +508,7 @@
       <div class="card welcome" id="welcome" hidden>
         <h2>New to Morse? Start with the course.</h2>
         <p class="lede">It begins with two characters, teaches by sound, and adds one more each time you're ready. Ten minutes a day is plenty. You can always wander off to the chart, the words list or the key and come back.</p>
-        <div class="row" style="margin-top:14px">
+        <div class="row actions">
           <button class="btn" id="welcomeStart">Start the course</button>
           <button class="btn quiet" id="welcomeExplore">Explore on my own</button>
         </div>
@@ -507,7 +517,7 @@
       <div class="card">
         <h2>Learn two characters, then add one</h2>
         <p class="lede">This is the Koch method. Characters play at full speed from the start so you learn their rhythm, not a chart of dots. Each lesson adds one character; later stages add punctuation and the prosigns operators use.</p>
-        <div class="row" style="margin-top:14px">
+        <div class="row actions">
           <div class="lesson">
             <button id="lessonDown" aria-label="Previous lesson">−</button>
             <select id="lessonPick" aria-label="Choose a lesson"></select>
@@ -516,7 +526,7 @@
           <span class="stage" id="stage"></span>
         </div>
         <div class="lesson-set" id="lessonSet" style="margin-top:10px"></div>
-        <div class="nudge" id="nudge"><span id="nudgeText"></span><button id="nudgeGo">Move up</button></div>
+        <div class="nudge" id="nudge" aria-live="polite"><span id="nudgeText"></span><button id="nudgeGo" hidden>Move up</button></div>
         <div class="course-row" id="courseRow">
           <span class="lead" id="courseLead">Guided course</span>
           <span class="note" id="courseNote">Starts at lesson 1, drills you in Listen, and moves you up each time you're ready. Nothing to manage.</span>
@@ -524,7 +534,7 @@
           <button class="btn quiet small" id="courseHere">Start from here</button>
           <button class="btn quiet small" id="courseStop" hidden>Stop the course</button>
         </div>
-        <div class="row" style="margin-top:14px">
+        <div class="row actions">
           <button class="btn" id="playSet">Play the current set</button>
           <button class="btn quiet" id="drillSet">Drill this set in Listen</button>
           <button class="btn quiet" id="playAll">Play everything</button>
@@ -597,8 +607,10 @@
         <div class="drill">
           <div>
             <input class="answer" id="answer" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer" placeholder="" disabled>
-            <div class="verdict" id="verdict" aria-live="polite"></div>
-            <button class="btn quiet small" id="undoBtn" hidden>Undo <kbd>Backspace</kbd></button>
+            <div class="verdict-row">
+              <div class="verdict" id="verdict" aria-live="polite"></div>
+              <button class="btn quiet small" id="undoBtn" hidden>Undo <kbd>Backspace</kbd></button>
+            </div>
           </div>
           <div class="stats">
             <div><b id="stAcc">–</b>accuracy</div>
@@ -614,8 +626,8 @@
     <section class="panel" id="panel-key" role="tabpanel" aria-labelledby="tab-key" tabindex="0">
       <div class="card">
         <h2>Send it yourself</h2>
-        <p class="lede">Hold the pad, or the space bar, to send a tone. A short press is a dit, a long one a dah. Pause briefly to end a character, longer to end a word. The decoder reads your timing against the character speed above; the mark on the ruler is where a dit becomes a dah. On a touch screen the split is set a little later, since a tap lasts longer than a click.</p>
-        <div class="keyer" style="margin-top:16px">
+        <p class="lede">Hold the pad, or the space bar, to send a tone. A short press is a dit, a long one a dah. Pause briefly to end a character, longer to end a word.</p>
+        <div class="keyer actions">
           <div>
             <div class="keypad" id="keypad" tabindex="0" role="button" aria-label="Morse key: hold to send">hold to send</div>
             <div class="timing">
@@ -633,13 +645,13 @@
               <span class="result" id="targetResult"></span>
             </div>
             <div class="decoded" id="decoded"><span class="cursor"></span></div>
-            <div class="row" style="margin-top:14px">
+            <div class="row actions">
               <button class="btn quiet" id="keyNext">New target</button>
               <button class="btn quiet" id="keyClear">Clear</button>
               <label class="check"><input type="checkbox" id="adaptive"><span>Match my speed</span></label>
               <span class="count" id="adaptiveWpm"></span>
             </div>
-            <p class="hint">Free sending works too: ignore the target and the decoder will still read whatever you key.</p>
+            <p class="hint">The decoder reads your timing against the character speed above; the mark on the ruler is where a dit becomes a dah, and on a touch screen it sits a little later. Free sending works too: ignore the target and it still reads whatever you key.</p>
           </div>
         </div>
       </div>
@@ -674,25 +686,23 @@
           <span class="count" id="wordCount"></span>
         </div>
         <div id="sendSlotWords">
-        <div class="try" id="send" hidden>
-          <div class="try-head">
-            <span style="color:var(--muted)" id="sendLead">Now you send</span>
+        <div class="try send" id="send" hidden>
+          <div class="try-who">
+            <span class="lbl" id="sendLead">Now you send</span>
             <span class="m" id="sendCode"></span>
-            <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn quiet small" id="sendHear">Hear it</button>
-              <button class="btn quiet small" id="sendNext">Next</button>
-              <button class="btn quiet small" id="sendClose">Close</button>
-            </span>
           </div>
-          <div class="try-body">
-            <div class="keypad small" id="keypadWords" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
-            <div>
-              <div class="send-text" id="sendText"></div>
-              <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
-              <div class="tape" id="sendTape"></div>
-              <div class="try-result" id="sendResult" aria-live="polite"></div>
-              <div class="send-meta"><span id="sendSlips"></span><span id="sendTime"></span><span id="sendQueue"></span></div>
-            </div>
+          <div class="keypad small" id="keypadWords" tabindex="0" role="button" aria-label="Morse key: hold to send">hold here, or hold the space bar</div>
+          <div class="send-text" id="sendText"></div>
+          <div class="try-stack">
+            <div class="timing"><span>dit</span><div class="ruler"><i></i><b></b></div><span>dah</span></div>
+            <div class="tape" id="sendTape"></div>
+            <div class="try-result" id="sendResult" aria-live="polite"></div>
+            <div class="send-meta"><span id="sendSlips"></span><span id="sendTime"></span><span id="sendQueue"></span></div>
+          </div>
+          <div class="try-actions">
+            <button class="btn quiet small" id="sendHear">Hear it <kbd>H</kbd></button>
+            <button class="btn quiet small" id="sendNext">Next <kbd>N</kbd></button>
+            <button class="btn quiet small" id="sendClose">Close</button>
           </div>
         </div>
         </div>
@@ -706,7 +716,7 @@
       <div class="card">
         <h2>Translate and listen</h2>
         <p class="lede">Type words to get Morse, or paste Morse (dots, dashes, spaces, and a slash between words) to get words back. Write a prosign in angle brackets, like &lt;SK&gt;. Play it to hear the whole message with the lamp following along, or practice sending it yourself.</p>
-        <div class="xlate" style="margin-top:14px">
+        <div class="xlate actions">
           <div>
             <div class="field-label" id="inLabel">Text or Morse</div>
             <textarea id="xin" aria-labelledby="inLabel" placeholder="SOS">HELLO WORLD</textarea>
@@ -716,7 +726,7 @@
             <div class="out" id="xout" aria-labelledby="outLabel" aria-live="polite"></div>
           </div>
         </div>
-        <div class="row" style="margin-top:14px">
+        <div class="row actions">
           <button class="btn" id="xplay">Play message</button>
           <button class="btn quiet" id="xstop">Stop</button>
           <button class="btn quiet" id="xsend">Practice sending this</button>
@@ -728,17 +738,18 @@
     <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">
       <div class="card">
         <h2>Notepad</h2>
-        <p class="lede">Write words and sentences in text or in Morse. For Morse, type dots and dashes with a space between letters and a slash between words, or key them in with the pad or the space bar. Type as usual, spaces included. Once you pause for a couple of seconds, the space bar keys Morse instead and the letters land at your cursor. Shift+Space always types a plain space, and the box below turns space-bar keying off. The other form appears underneath, so you can check yourself against the reference beside it.</p>
+        <p class="lede">Write words and sentences in text or in Morse: dots and dashes with a space between letters and a slash between words. The other form appears underneath, with the reference beside it to check against.</p>
         <div class="notes-grid">
           <div>
             <textarea id="notes" spellcheck="false" autocapitalize="characters" placeholder="Start writing. In Morse: .- is A, a space ends a letter, / ends a word."></textarea>
             <div class="out notes-out" id="notesOut" aria-live="polite"></div>
-            <div class="row" style="margin-top:12px">
+            <div class="row actions">
               <div class="keypad small notes-pad" id="keypadNotes" tabindex="0" role="button" aria-label="Morse key: hold to key a character into the notepad">hold to key a letter in</div>
               <label class="check"><input type="checkbox" id="notesAsMorse"><span>Key in as dots and dashes</span></label>
               <label class="check"><input type="checkbox" id="notesSpaceKey" checked><span>Space bar keys Morse while writing</span></label>
             </div>
-            <div class="row" style="margin-top:12px">
+            <p class="hint">Type as usual. After a two-second pause the space bar keys Morse at your cursor; Shift+Space always types a space.</p>
+            <div class="row actions">
               <button class="btn" id="notesPlay">Play it</button>
               <button class="btn quiet" id="notesStop">Stop</button>
               <button class="btn quiet" id="notesCopy">Copy</button>
@@ -759,18 +770,18 @@
       <div class="card">
         <h2>Write this in Morse</h2>
         <p class="lede">A word to write from memory. Type its Morse, or key it, then check. Each letter is marked right or wrong, and the result counts towards your sending accuracy in Progress.</p>
-        <div class="row" style="margin-top:10px">
+        <div class="row actions">
           <span class="chal-word" id="chalWord">THE</span>
           <button class="btn quiet small" id="chalHear">Hear it</button>
           <button class="btn quiet small" id="chalNew">Another word</button>
           <label class="check"><input type="checkbox" id="chalMine" checked><span>Only characters from my lessons</span></label>
         </div>
         <input class="answer words" id="chalIn" autocomplete="off" spellcheck="false" aria-label="Your Morse for the word" placeholder="- .... .">
-        <div class="row" style="margin-top:10px">
+        <div class="send-text chal-marks" id="chalMarks" aria-live="polite"></div>
+        <div class="row actions">
           <button class="btn" id="chalCheck">Check <kbd>Enter</kbd></button>
-          <div class="send-text chal-marks" id="chalMarks" aria-live="polite"></div>
+          <div class="try-result" id="chalResult"></div>
         </div>
-        <div class="try-result" id="chalResult"></div>
       </div>
     </section>
 
@@ -843,7 +854,7 @@
       <section class="setting" id="extCard">
         <h3>Plug in a paddle or a straight key</h3>
         <p class="lede">A key with a 3.5 mm plug can key this page through a USB audio adapter: key, 3.5 mm cable, the adapter's microphone or line input, computer. With a paddle the page becomes the electronic keyer: it forms the dits and dahs at the character speed above and plays the sidetone. With a straight key your own hold lengths are read, just like the space bar. A trainer that sends a tone works too. Keying from the key counts everywhere: the Key tab, the try-it strip in Learn, and sending practice in Words and Translate.</p>
-        <div class="row" style="margin-top:14px">
+        <div class="row actions">
           <select id="extKind" aria-label="Kind of key">
             <option value="paddle">Double paddle</option>
             <option value="straight">Straight key or single lever</option>
@@ -866,7 +877,7 @@
             <button class="btn quiet small" id="calCancel" style="margin-left:auto">Cancel</button>
           </div>
           <div class="ext-mode" id="extMode" hidden></div>
-          <div class="row" style="margin-top:12px">
+          <div class="row actions">
             <span class="paddle-state"><span id="stDit">dit</span><span id="stDah">dah</span></span>
             <label class="check"><input type="checkbox" id="extSwap"><span>Swap the paddles</span></label>
             <label class="check"><input type="checkbox" id="extTone" checked><span>Sidetone from the page</span></label>
@@ -885,7 +896,7 @@
             <label><span>Contact debounce <output id="kpDebOut"></output></span><input type="range" id="kpDeb" min="5" max="60" step="5"></label>
             <label><span>Iambic mode</span><select id="kpMode"><option value="B">B: remembers a tap during an element</option><option value="A">A: only what is held</option></select></label>
           </div>
-          <div class="row" style="margin-top:12px"><button class="btn quiet small" id="kpReset">Back to defaults</button><span class="hint" style="margin:0">The split is ignored while "Match my speed" is on.</span></div>
+          <div class="row actions"><button class="btn quiet small" id="kpReset">Back to defaults</button><span class="hint" style="margin:0">The split is ignored while "Match my speed" is on.</span></div>
         </details>
         <details>
           <summary>If nothing moves on the meters</summary>
@@ -1188,7 +1199,7 @@
   const tabs = [...document.querySelectorAll('nav [role=tab]')];
   function openTab(name) {
     tabs.forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    document.getElementById('try').hidden = !(name === 'learn' && tryTarget);
+    document.getElementById('try').hidden = name !== 'learn';
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     stop();
     if (name === 'listen') answer.focus();
@@ -1204,13 +1215,8 @@
   setNavH(); window.addEventListener('resize', setNavH);
   const speedToggle = document.getElementById('speedToggle'), signalEl = document.querySelector('.signal');
   speedToggle.addEventListener('click', () => { const on = signalEl.classList.toggle('show-speed'); speedToggle.setAttribute('aria-expanded', String(on)); });
-  // The player shrinks to a compact row on phones, and on any screen once the page has scrolled past it.
-  const narrow = matchMedia('(max-width: 760px)');
-  let scrolledPast = false;
-  const applyCompact = () => { const on = narrow.matches || scrolledPast; signalEl.classList.toggle('compact', on); if (!on) { signalEl.classList.remove('show-speed'); speedToggle.setAttribute('aria-expanded', 'false'); } };
-  narrow.addEventListener('change', applyCompact);
-  new IntersectionObserver(([en]) => { scrolledPast = !en.isIntersecting; applyCompact(); }, { rootMargin: `-${navEl.offsetHeight + 2}px 0px 0px 0px`, threshold: 0 }).observe(document.getElementById('stickSentinel'));
-  applyCompact();
+  // The sound panel on phones is a popover under the player bar; close it on a tap outside.
+  document.addEventListener('pointerdown', e => { if (signalEl.classList.contains('show-speed') && !signalEl.contains(e.target)) { signalEl.classList.remove('show-speed'); speedToggle.setAttribute('aria-expanded', 'false'); } });
   function drillSet() { setWordSource(null); openTab('listen'); nextQuestion(); }
   document.getElementById('drillSet').addEventListener('click', drillSet);
   document.querySelector('nav[role=tablist]').addEventListener('keydown', e => {
@@ -1384,7 +1390,8 @@
   }
   document.getElementById('lessonDown').addEventListener('click', () => setLesson(state.lesson - 1));
   document.getElementById('lessonUp').addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
-  document.getElementById('nudgeGo').addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
+  const nudgeGo = document.getElementById('nudgeGo');
+  nudgeGo.addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
   document.getElementById('lessonDown2').addEventListener('click', () => setLesson(state.lesson - 1));
   document.getElementById('lessonUp2').addEventListener('click', () => setLesson(state.lesson + 1, { intro: true }));
 
@@ -1392,7 +1399,7 @@
   let introducing = false;
   function introduce(tok, then) {
     introducing = true;
-    if (activeTab() === 'learn') setTryTarget(tok, glyphs.find(g => g.dataset.tok === tok));
+    setTryTarget(tok, glyphs.find(g => g.dataset.tok === tok), activeTab() === 'learn', true);
     showChar(tok);
     roSpoken.textContent = `New: ${label(tok)}  ${spoken(codeFor(tok))}`;
     play(`${tok} ${tok} ${tok}`, {
@@ -1484,8 +1491,17 @@
     document.getElementById('lessonUp2').disabled = state.lesson >= MAX_LESSON;
     renderCourse();
     const ready = readyToAdvance() && !state.course;
-    nudge.classList.toggle('show', ready);
-    if (ready) nudgeText.innerHTML = `You're hearing every character in this set at 90% or better. Lesson ${state.lesson + 1} adds ${esc(label(KOCH[state.lesson + 1]))}. Press <kbd>]</kbd> or`;
+    nudge.classList.toggle('ready', ready);
+    nudgeGo.hidden = !ready;
+    const behind = set.filter(tok => !(tries(tok) >= 5 && mastery(tok) >= 0.9));
+    const nextName = state.lesson < MAX_LESSON ? esc(label(KOCH[state.lesson + 1])) : '';
+    nudgeText.innerHTML = state.lesson >= MAX_LESSON ? 'This is the last lesson. Keep drilling, or explore the words list.'
+      : ready ? `Every character here is at 90% or better. Lesson ${state.lesson + 1} adds ${nextName}. Press <kbd>]</kbd> or`
+      : state.course ? `The course moves you up to lesson ${state.lesson + 1} (${nextName}) by itself once you are ready.`
+      : behind.length <= 4 ? `To unlock lesson ${state.lesson + 1}: hear ${behind.map(t => esc(label(t))).join(', ')} at 90% or better over five tries each.`
+      : `To unlock lesson ${state.lesson + 1}: hear every character at 90% or better over five tries. ${set.length - behind.length} of ${set.length} are there.`;
+    // The try strip follows the lesson's newest character until you pick one yourself.
+    if (!tryTarget || !unlocked(tryTarget) || (tryAuto && tryAutoLesson !== state.lesson)) { setTryTarget(KOCH[state.lesson], glyphs.find(g => g.dataset.tok === KOCH[state.lesson]), false, true); tryAutoLesson = state.lesson; }
     renderChart();
   }
 
@@ -1818,17 +1834,16 @@
   adaptive.addEventListener('change', () => { durs = []; adaptiveWpm.textContent = ''; });
 
   // Learn tab: try the selected character yourself.
-  const tryBox = document.getElementById('try'), tryChar = document.getElementById('tryChar'), tryCode = document.getElementById('tryCode');
+  const tryChar = document.getElementById('tryChar'), tryCode = document.getElementById('tryCode');
   const tryPills = document.getElementById('tryPills'), tryResult = document.getElementById('tryResult');
-  let tryTarget = null, tryDone = false;
-  function setTryTarget(tok, g) {
-    tryTarget = tok; tryDone = false; symbols = '';
+  let tryTarget = null, tryDone = false, tryAuto = true, tryAutoLesson = -1;
+  function setTryTarget(tok, g, focus = true, auto = false) {
+    tryTarget = tok; tryDone = false; symbols = ''; tryAuto = auto;
     glyphs.forEach(x => x.classList.toggle('selected', x === g));
-    tryBox.hidden = false;
     tryChar.textContent = label(tok); tryCode.textContent = codeFor(tok);
     tryResult.textContent = ''; tryResult.className = 'try-result';
     renderTryPills();
-    keypadLearn.focus({ preventScroll: true });
+    if (focus) keypadLearn.focus({ preventScroll: true });
   }
   function renderTryPills() {
     const want = tryTarget ? codeFor(tryTarget) : '';
@@ -1851,7 +1866,7 @@
     recordSent(tryTarget, sent === want);
     if (sent === want) {
       tryResult.className = 'try-result ok';
-      tryResult.innerHTML = `That's ${esc(label(tryTarget))}. <small>Send it again, or pick another character.</small>`;
+      tryResult.innerHTML = `That's ${esc(label(tryTarget))}. <small>Again, or pick another character.</small>`;
       showChar(tryTarget); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done'));
       return;
     }
@@ -1861,11 +1876,10 @@
     else if (i === -1) hint = `That was ${sent.length - want.length === 1 ? 'one element' : (sent.length - want.length) + ' elements'} too many.`;
     else hint = `Element ${i + 1} came out as ${el(sent[i])}; it should be ${el(want[i])}.`;
     tryResult.className = 'try-result bad';
-    tryResult.innerHTML = `You sent <span class="m">${sent}</span>${sentName ? `, which is ${esc(sentName)}` : ', which isn\u2019t a character'}. <small>${esc(hint)} Hold longer for a dah, tap for a dit.</small>`;
+    tryResult.innerHTML = `You sent <span class="m">${sent}</span>${sentName ? `, which is ${esc(sentName)}` : ', which isn\u2019t a character'}. <small>${esc(hint)}</small>`;
     if (tok) { showChar(tok); roPills.querySelectorAll('.pill').forEach(p => p.classList.add('done')); }
   }
   document.getElementById('tryHear').addEventListener('click', () => { if (tryTarget) { showChar(tryTarget); play(tryTarget, readoutHooks()); } keypadLearn.focus({ preventScroll: true }); });
-  document.getElementById('tryClose').addEventListener('click', () => { tryTarget = null; tryBox.hidden = true; glyphs.forEach(x => x.classList.remove('selected')); });
 
   function endChar() {
     if (!symbols) return;
