@@ -728,7 +728,7 @@
     <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">
       <div class="card">
         <h2>Notepad</h2>
-        <p class="lede">Write words and sentences in text or in Morse. For Morse, type dots and dashes with a space between letters and a slash between words, or key them in with the pad or the space bar. The other form appears underneath, so you can check yourself against the reference beside it.</p>
+        <p class="lede">Write words and sentences in text or in Morse. For Morse, type dots and dashes with a space between letters and a slash between words, or key them in with the pad or the space bar. The space bar keys even while your cursor is in the notepad, so letters you type land as usual and a pause after keying ends the word for you; untick the box below to type spaces normally. The other form appears underneath, so you can check yourself against the reference beside it.</p>
         <div class="notes-grid">
           <div>
             <textarea id="notes" spellcheck="false" autocapitalize="characters" placeholder="Start writing. In Morse: .- is A, a space ends a letter, / ends a word."></textarea>
@@ -736,6 +736,7 @@
             <div class="row" style="margin-top:12px">
               <div class="keypad small notes-pad" id="keypadNotes" tabindex="0" role="button" aria-label="Morse key: hold to key a character into the notepad">hold to key a letter in</div>
               <label class="check"><input type="checkbox" id="notesAsMorse"><span>Key in as dots and dashes</span></label>
+              <label class="check"><input type="checkbox" id="notesSpaceKey" checked><span>Space bar keys Morse while writing</span></label>
             </div>
             <div class="row" style="margin-top:12px">
               <button class="btn" id="notesPlay">Play it</button>
@@ -1296,7 +1297,7 @@
     let data;
     try { data = JSON.parse(importText.value); } catch { importNote.textContent = 'That is not a valid export: it does not parse.'; return; }
     if (!data || typeof data !== 'object' || typeof data.history !== 'object' || typeof data.lesson !== 'number') { importNote.textContent = 'That is not an export from this page.'; return; }
-    const keep = ['lesson', 'wpm', 'fwpm', 'pitch', 'volume', 'history', 'sent', 'answered', 'correct', 'course', 'recent', 'kp', 'theme', 'ext', 'extKind', 'seen', 'notes', 'refHidden', 'flash', 'haptics'];
+    const keep = ['lesson', 'wpm', 'fwpm', 'pitch', 'volume', 'history', 'sent', 'answered', 'correct', 'course', 'recent', 'kp', 'theme', 'ext', 'extKind', 'seen', 'notes', 'refHidden', 'notesSpace', 'flash', 'haptics'];
     const next = {}; keep.forEach(k => { if (k in data) next[k] = data[k]; });
     store.save(next);
     importNote.textContent = 'Imported. Reloading.';
@@ -1892,7 +1893,8 @@
     const t = activeTab();
     if (t !== 'key' && t !== 'notes' && !(t === 'learn' && tryTarget) && !(sendItem && t === sendTab)) return;
     const a = document.activeElement;
-    if (a && ['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(a.tagName) && !pads.includes(a)) return;
+    const notesWriting = t === 'notes' && state.notesSpace !== false && (a === notesField || a === chalIn);
+    if (a && ['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(a.tagName) && !pads.includes(a) && !notesWriting) return;
     e.preventDefault(); pressTouch = false; keyDown();
   });
   document.addEventListener('keyup', e => { if (e.code === 'Space' && keyIsDown) { e.preventDefault(); keyUp(); } });
@@ -2290,6 +2292,9 @@
   let notesTarget = notesField, chal = 'THE';
   notesField.value = state.notes || '';
   [notesField, chalIn].forEach(f => f.addEventListener('focus', () => { notesTarget = f; }));
+  const notesSpaceKey = document.getElementById('notesSpaceKey');
+  notesSpaceKey.checked = state.notesSpace !== false;
+  notesSpaceKey.addEventListener('change', () => { state.notesSpace = notesSpaceKey.checked; persist(); });
   function renderNotesOut() {
     const v = notesField.value;
     if (!v.trim()) { notesOut.innerHTML = '<span style="color:var(--muted)">What you write shows here in the other form: Morse for text, text for Morse.</span>'; return; }
